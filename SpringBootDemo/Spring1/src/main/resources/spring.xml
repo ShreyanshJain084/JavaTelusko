@@ -1,0 +1,152 @@
+<!--We have to mention in this file for which Classes the Spring needs to create the beans for us
+but wait what is the bean definition,we have to specify here-->
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="
+        http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!-- bean definitions here -->
+
+<!--    A separate beans is created for alien1-->
+<!--    <bean id="alien1" class="com.shreyansh.Alien"></bean>-->
+<!--    A separate beans is created for alien2-->
+<!--    <bean id="alien2" class="com.shreyansh.Alien"></bean>-->
+
+<!--    SETTER INJECTION FOR PRIMITIVE VARIABLE-->
+<!--    <bean id="alien1" class="com.shreyansh.Alien">-->
+<!--        <property name="age" value="21"></property>-->
+<!--    </bean>-->
+
+    <!--    SETTER INJECTION FOR REFERENCE VARIABLE-->
+<!--    <bean id="alien1" class="com.shreyansh.Alien">-->
+<!--        <property name="age" value="21"></property>-->
+<!--        <property name="lap" ref="lap1"></property>-->
+<!--    </bean>-->
+<!--    <bean id="lap1" class="com.shreyansh.Laptop"></bean>-->
+
+<!--    CONSTRUCTOR INJECTION-->
+<!--    Only one paramterized constructor:-->
+
+<!--    <bean id="alien1" class="com.shreyansh.Alien">-->
+<!--        <constructor-arg value="21"/>-->
+<!--    </bean>-->
+
+<!--    <bean id="lap1" class="com.shreyansh.Laptop"></bean>-->
+
+
+
+<!--       With two parametrized constructor:-->
+<!--    <bean id="alien1" class="com.shreyansh.Alien">-->
+
+<!--        <constructor-arg value="21"/>-->
+<!--        <constructor-arg ref="lap1"/>-->
+
+<!--        But how the spring is identifying that 21 is for age and lap1 is for lap?-->
+<!--        is it by "value" and "ref" names?-->
+<!--        No,it is because of the order in the constructor i.e. in the constructor the first parameter is age and hence here also the first constructor-arg should be of the age -->
+<!--        and if we do not want to follow the order then we can use the "type" or the "index" as shown below:-->
+
+<!--        <constructor-arg type="com.shreyansh.Laptop" ref="lap1"/>-->
+<!--        <constructor-arg type="int" value="21"/>-->
+
+<!--        Okay,that is fine -->
+<!--        but what if we have two parameters in the constructor with the return type of int ,then how will the spring distinguish between them?-->
+<!--        and that is where the concept of index comes which is shown as below:-->
+
+<!--        <constructor-arg index="1" ref="lap1"/>-->
+<!--        <constructor-arg index="0" value="21"/>-->
+
+<!--        AUTOWIRING:-If we do not want to mention the property explicitely and if you want to ask the spring framework to search for the dependency based on the Type/Name,we can use autowire>
+<!-        <property name="age" value="21"/>-->
+<!--        <property name="comp" ref="comp"/>-->
+<!--        now,here the name and the ref are same so the spring should be smart enough to automatically autowire the-->
+<!--        lap and the alien-->
+<!--        and so we can use autowir="byName" as below:-->
+<!--    <bean id="alien1" class="com.shreyansh.Alien" autowire="byName">-->
+<!--        Using the above line we are saying to the spring,hey spring,I am trying to go for the Autowire and try to link them with the help of their names-->
+<!--        i.e.What I want in the Alien class is comp and what I have in the bean definition is also comp,can you just search for it and try to link them-->
+<!--        the moment you say autoowire,it will search and with the name-->
+<!--        and now we do not have to write the below line-->
+<!--        <property name="comp" ref="comp"/>&ndash;&gt;-->
+
+<!--        <property name="age" value="21"/>-->
+<!--    </bean>-->
+<!--    <bean id="comp" class="com.shreyansh.Laptop"></bean>-->
+<!--    <bean id="comp1" class="com.shreyansh.Desktop"></bean>-->
+<!--    Now suppose if I interchange the id :-->
+<!--    and now it will search for the comp because we have the comp variable in the Alein class and now -->
+<!--    Desktop bean has the id=comp and so Compiling using the Desktop... will be printed-->
+<!--    <bean id="comp1" class="com.shreyansh.Laptop"></bean>-->
+<!--    <bean id="comp" class="com.shreyansh.Desktop"></bean>-->
+
+<!--    and what if we explicitely mention and also use the autowire as shown below:-->
+<!--    Here the output will be:Compiling using the Laptop... i.e.property is priortized over autowire-->
+<!--    So,autowire works only when you do not have this property mentioned-->
+
+<!--    <bean id="alien1" class="com.shreyansh.Alien" autowire="byName">-->
+
+<!--        <property name="comp" ref="comp1"/>-->
+<!--        <property name="age" value="21"/>-->
+
+<!--    </bean>-->
+
+<!--    <bean id="comp1" class="com.shreyansh.Laptop"></bean>-->
+<!--    <bean id="comp" class="com.shreyansh.Desktop"></bean>-->
+
+<!--    We can also use the autowiring="byType" i.e.now it will look for the type of the instance variable in the Alien class-->
+<!--    and i.e.Computer-->
+
+<!--    <bean id="alien1" class="com.shreyansh.Alien" autowire="byType">-->
+<!--        <property name="age" value="21"/>-->
+<!--    </bean>-->
+<!--    <bean id="comp1" class="com.shreyansh.Laptop"></bean>-->
+<!--    Here the bean is created of the Laptop class which is also a Computer because it implments the Computer interface-->
+<!--    and so Compiling using the Laptop... will be printed-->
+
+<!--    But what if we have more than one bean of the same type,will autowire="byType" work in this case?-->
+<!--    In this case,we can use primary="true" as shown below:-->
+<!--    Here both the created beans are of type Computer so which one will the Spring choose?-->
+<!--    and that is where primary="true" comes to rescue-->
+<!--    primary works only in case of byType and when the spring gets confused to which one to choose and we have not explicitely mentioned the property-->
+<!--    only then primary works-->
+<!--    <bean id="alien1" class="com.shreyansh.Alien" autowire="byType">-->
+<!--        <property name="age" value="21"/>-->
+<!--    </bean>-->
+<!--    <bean id="comp1" class="com.shreyansh.Laptop" primary="true"></bean>-->
+<!--    <bean id="comp2" class="com.shreyansh.Desktop"></bean>-->
+
+<!--    LAZY BEAN INITIALIZATION-->
+<!--    What happens is that whenever the application is loaded,the IOC container is loaded and the beans defined in the configuration file are also created and stored in the IOC container but sometimes what we want is the beans are created only when it is called for the first ime and for that we can use the lazy-init="true" as shown below:-->
+<!--    by using it bean will not be created by default only when you want to use it only then it will be created-->
+<!--    here in this case,if we have written:-->
+<!--    Desktop obj=(Desktop)context.getBean("comp2"); in the App.java file-->
+<!--    only then the bean will be created for the Desktop-->
+<!--    but once it creates the bean, it will be availabe in the container for reuse it later-->
+<!--    but the scope will still be singleton-->
+<!--    If your non-lazy object is dependent on the lazy object(i.e. here,suppose here id="alien1" bean is dependent upon id="comp2" bean which is the lazy bean)-->
+<!--    even then the bean of the lazy object will be created because the non-lazy bean wants it-->
+<!--    but wait why to even lazy initizalization of beans?to speed the application or we can say that to improve the performance of the application-->
+
+
+<!--    GETBEAN BY TYPE:-->
+<!--    <bean id="alien1" class="com.shreyansh.Alien" autowire="byType">-->
+<!--        <property name="age" value="21"/>-->
+<!--        <property name="comp" ref="comp1"/>-->
+<!--    </bean>-->
+<!--    <bean id="comp1" class="com.shreyansh.Laptop" primary="true"></bean>-->
+<!--    <bean class="com.shreyansh.Desktop" lazy-init="true"></bean>-->
+
+    <!--    INNER BEANS:-->
+<!--    here the bean with bean id=comp1 is available in the IOC container and anyone can use it from outside-->
+<!--    but its main purpose is to just get referred by the bean with the bean id=alien1 -->
+<!--    so we can limit the usage of the bean with the bean id=comp1 so that it cannot be used by someone else other than the bean with the bean id=alien1-->
+<!--    and this can be achieved by creating it as an inner bean as below:-->
+    <bean id="alien1" class="com.shreyansh.Alien" autowire="byType">
+        <property name="age" value="21"/>
+        <property name="comp">
+<!--            inner bean:-->
+            <bean id="comp1" class="com.shreyansh.Laptop"></bean>
+        </property>
+    </bean>
+
+</beans>

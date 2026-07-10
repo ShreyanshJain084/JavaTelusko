@@ -1,0 +1,27 @@
+So far,we have been using a backend which is returning a webpage
+but what if someone is using our webapp through android?
+in this case,we cannot return simply a webpage
+we have to return the data in this case
+So,either we can build two backend servers-one for the android app which returns the data and the other one is for the webapp which returns the webpage
+or we can simply create a single backend server that returns only the 
+data and we can do that with the help of REST APIs which accepts the data from the client in the JSON,XML format and also returns the data
+in the JSON,XML format 
+but wait it will not return the UI,how are we going to get the UI?
+and for that we are creating the frontend(with react/angular) and the backend separately
+REST APIs---------------------------------------->
+Whenever we are accessing a webpage,we are dealing with the data
+for e.g.->we are creating the data,reading the data,updating the data and deleting the data
+and whenever we are working with a webapp,we have something called entities(for e.g->Students,employees,etc.)and all these entities are also called the resources and when the client(frontend)sends a request,it basically demands a particular state of that resource(the state of a resource may change,for e.g.->name of current company of an employee) and to send this data from the backend to the frontend,we need to represent that data in a format and that is why we use REST(Representational State Transfer) APIs
+Also,when we are using REST as an architecture,it is stateless(A communication method in which the server completes every client request independently of all previous requests) which means
+if the client sends a request for the first time then it has to login and when client again sends the request then he cannot expect the server that server knows him
+Also,in REST, we have something k/a nouns(basically part of the url which represents the actions for e.g.->to get all jobs,we can simply write https://localhost:8080/jobs in the url
+REST uses something called HTTP(protocols to access the web).
+In HTTP,we have different methods,
+In REST,we transfer the states from server to the client and vice-versa and we have two types of data format to represent States:1)XML 2)JSON
+HTTP METHODS->GET->to read the data from the server
+POST->to create the resources or we can say that to send some data from the client to the server
+PUT->to update the data in the database
+DELETE->to delete the data from the database
+In the browser,by default,we can send only the GET request and for other types of request->either we need to create a form and then send the data through that form or we can use a react client or else we can use a testing client such as POSTMAN
+Now,we are going to build the backend using the REST APIs and for that we are creating a new project but the model,service,repo class remains the same(SEE THE spring-boot-rest project in intellij)
+AAGE K NOTES WHI MILENGE

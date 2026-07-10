@@ -1,0 +1,519 @@
+.Text Editor is where we can only write the code and IDE is where we can write,compile,run,debug the code
+.we need java to run the code and javac to compile the code
+.jshell was introduced in java 9.
+.By default, java is platform independent because of JVM.Every os has jvm installed and jvm runs the java applications 
+and if you do not have jvm then you cannot run java applications
+Jvm will execute the java code
+JVM itself is platform dependent
+JVM needs to be built for a particular os
+JVM only understands the bytecode
+Out of all the files,the execution starts from the first file and that file needs to have the main method
+Java is object oriented and to create an object we need a class.
+to compile->javac filename.java
+to run->java classname
+whenever we run a java code,it runs in the JRE and JVM is actually responsible to run it
+By default,if you want to run your application on any machine/platform then you need to have JRE which will have the JVM
+For developers,JDK is required which eventually contains JRE and which eventually contains JVM
+To run the application on any other platform,you just need to have the JRE.(WORA(write once run anywhere)).
+Why do we create an application?to solve a real world problem with the help of a virtual world solution for e.g.->how to purchase a thing without going to a shop right and to solve the problem we need to have the data and we need to process that data right and to do that we need to store the data somewhere right.Although we can store the data in the database but it is the permanent storage(Although we can change it and delete it) and to store the data temporarily we need variables
+a variable is a temporary location in the memory that stores the data 
+A strongly typed language is one where the type system enforces strict rules about how values of different types can be used together, preventing implicit or unintended type conversions.
+Key characteristics:
+Variables have a fixed type, and operations between incompatible types are either forbidden or require explicit conversion
+Type errors are caught early — either at compile time or runtime — rather than silently producing wrong results
+You generally can't mix types (e.g., add a string to an integer) without being explicit about it.
+Example — Python (strongly typed):
+pythonx = "5" + 3  # ❌ TypeError — can't add string and int implicitly
+x = int("5") + 3  # ✅ Must convert explicitly → 8
+Example — JavaScript (weakly typed):
+javascriptlet x = "5" + 3;  // ✅ No error — silently gives "53" (string!)
+we can't change the type of the variable once defined
+we cannot store an int variable to a byte variable because we might loose some data and we are narrowing it but vice-versa can be done
+explicit conversion is called casting 
+we cannot store the character in a boolean value
+default value assigned to a boolean variable is false
+Q.Can we use if else if else in ternary operator?
+Yes! You can chain multiple conditions using nested ternary operators, which works like if / else if / else.
+Syntax:
+condition1 ? value1 : condition2 ? value2 : value3
+Java is object oriented and that means everthing that we do in java is with the help of the objects
+objects in java is similar to the real world objects like every objecy knows something(properties) and it does something(behaviours/methods)
+Objects are created by the JVM
+We need a class to create the object(carpenter example 3rd person).Class acts as a blueprint which defines the properties and the methods an object of that class needs to have.
+when we compile a java file,bytecode is created and that bytecode is understood by the JVM and that is where the object of that class is created.
+javac is in JDK .javac is NOT present in JRE. It is only available in JDK.
+Just want to run Java? → Install JRE
+Want to write & compile Java? → Install JDK
+
+Java Libraries
+What is a Library?
+A pre-written collection of code (classes & methods) that you can reuse in your program — no need to write from scratch.
+
+Built-in Java Libraries (from JDK)
+LibraryPackageUseMathjava.lang.MathMathematical operationsStringjava.lang.StringString manipulationArraysjava.util.ArraysArray sorting, searchingArrayListjava.util.ArrayListDynamic arraysHashMapjava.util.HashMapKey-value pairsScannerjava.util.ScannerTake user inputDate/Timejava.time.*Date and time operationsFilejava.io.FileFile handling
+
+Popular Third-Party Java Libraries
+LibraryUseApache CommonsUtility functionsGsonJSON parsing (by Google)JacksonJSON/XML processingLog4jLoggingJUnitTestingHibernateDatabase ORMSpringWeb & enterprise apps
+
+Example — Using a Built-in Library
+java// Math Library
+int result = Math.max(10, 20);
+System.out.println(result);  // 50
+
+// Arrays Library
+import java.util.Arrays;
+int[] arr = {5, 3, 1, 4};
+Arrays.sort(arr);
+System.out.println(Arrays.toString(arr)); // [1, 3, 4, 5]
+
+Key Point
+
+JRE provides the core libraries to run programs.
+JDK provides extra tools + libraries to develop programs.
+Third-party libraries are downloaded separately (via Maven/Gradle).
+
+execution starts from the main method
+
+
+//-----------------------------------------MAVEN NOTES---------------------------------------------
+Maven is a Project Management tool
+Why do we even need that:
+When we are building a software or Project,then there are many steps we need to do:
+1)Compile 2)Run 3)Test 4)Packaging 5)Deployment All these can be achieved with the help of the Maven plugins
+Maven helps in doing those tasks
+Also,Suppose we wnat to connect our java code to the database and now we need to download the connector for that particular database
+Now,if we want to change the database then we again need to download the connector for the new database(added work)
+Maven helps in that
+Also,Maven helps you to get External Libraries k/a JAR files like Hibernate,etc.
+And sometime some Libraries need other JAR files which are k/a Transitive dependencies and so you need to download all that by yourself(added work)
+Maven does that for you easily
+Also,Suppose Hibernate works with Spring and now ,you need to get the JAR files for the Spring also
+And also we need to make sure that the versions are compatible with each other
+Also,suppose we give our code to our Colleague for code revieew/testing or whatever purpose,then he also needs to get all the
+dependencies by himself but Maven helps you to get all those dependencies 
+Maven creates a common project structure so that the project can be transferred from one IDE to another
+Maven creates the package or the JAR file of your project 
+If we want to use the Maven from the commandLine,then we need to set the path 
+Maven provides you with different Archetypes(Archetypes are basically the templates which you want to create for your project)
+Like Archetypes include the configurations,Dependencies and the project structure
+We can create our own Archetypes with the help of the Maven so that that particular archetype can be used for creating multiple 
+projects with the same project structurer, same configurations,same dependencies installed
+Maven also helps to handle the dependencies(JAR files) and by dependencies here we mean different external libraries
+go to mvnrepository
+There is a file called pom.xml and this is where you do everything to handle your maven
+Every library has three things GAV-> G is like a package and it should be unique across the world,A is artifact id or the project name and v is versions
+and this GAV applies to all the libraries that we download
+If we want to give the project to our Colleague,then we do not need to send all the JAR files infact we just need to send the
+pom.xml file and when the Colleague reloads the Maven in his/her system,all the dependencies will automatically be downloaded.
+
+Q.What is the difference between JAR files,libraries and the dependencies
+
+In Java, JAR files, libraries, and dependencies are related concepts, but they are not exactly the same.
+
+1. JAR File (Java ARchive)
+
+A JAR file is simply a file format used to package Java classes and resources.
+
+Extension: .jar
+Contains compiled .class files, images, configuration files, etc.
+Similar to a ZIP file.
+
+Example:
+
+mysql-connector-j-9.0.0.jar
+
+This JAR contains all the classes needed to connect Java applications to MySQL.
+
+2. Library
+
+A library is a collection of reusable code that provides specific functionality.
+
+Examples:
+
+JUnit (testing)
+Log4j (logging)
+Hibernate (database ORM)
+
+A library is usually distributed as one or more JAR files.
+
+For example:
+
+log4j-core.jar
+
+is a JAR file that contains the Log4j library.
+
+Library = Functionality
+JAR = Packaging format
+
+3. Dependency
+
+A dependency is any external library or module that your project needs to work.
+
+Suppose your project uses MySQL:
+
+<dependency>
+    <groupId>com.mysql</groupId>
+    <artifactId>mysql-connector-j</artifactId>
+    <version>9.0.0</version>
+</dependency>
+
+Here:
+
+MySQL Connector/J is the library.
+mysql-connector-j-9.0.0.jar is the JAR file.
+The Maven entry is the dependency.
+
+A dependency can also have its own dependencies (called transitive dependencies).
+
+Real-world Analogy
+
+Think of building a house:
+
+Term	Analogy
+Library	A toolbox containing tools
+JAR File	The physical box that contains the tools
+Dependency	A toolbox you borrow because you need it for your work
+In Modern Java Projects
+
+With build tools like Maven or Gradle:
+
+You declare dependencies.
+Maven/Gradle downloads the required JAR files.
+Those JAR files contain the actual libraries used by your application.
+
+So, in one sentence:
+
+A dependency is something your project requires, a library is the reusable code that provides functionality, and a JAR file is the packaged file that usually contains that library.
+
+To configure the Maven,we need to make changes in the pom.xml file
+There is also another file named effective pom
+This effective pom contains the plugins even if we have not mentioned them in the pom.xml file
+This file also reflects all the changes that we have made in the pom.xml file
+
+Q.What is the difference between pom.xml and effectivepom?
+What does each file contain?
+
+When working with Maven, pom.xml and the effective POM are different views of your project's configuration.
+
+1. pom.xml
+
+This is the file that you write and maintain in your project.
+
+It contains the configuration specific to your project, such as:
+
+Project name and version
+Dependencies
+Plugins
+Build settings
+Properties
+Parent POM reference
+
+Example:
+
+<project>
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.example</groupId>
+    <artifactId>demo</artifactId>
+    <version>1.0</version>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.10.0</version>
+        </dependency>
+    </dependencies>
+</project>
+
+This file contains only the configuration you explicitly define.
+
+2. Effective POM
+
+The effective POM is the final POM Maven creates after combining:
+
+Your project's pom.xml
+Parent POMs
+Maven Super POM (Maven's default settings)
+Active profiles
+Inherited plugin configurations
+Default values provided by Maven
+
+It is the actual configuration Maven uses during the build.
+
+You typically generate it using:
+
+mvn help:effective-pom
+Example
+
+Suppose your pom.xml contains:
+
+<parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.5.0</version>
+</parent>
+
+Your pom.xml may have only a few lines.
+
+However, the effective POM will also include:
+
+Compiler plugin configuration
+Packaging defaults
+Repository settings
+Plugin management entries
+Dependency management entries inherited from the parent
+
+The effective POM can be thousands of lines long.
+
+Where does the extra configuration come from?
+Your POM
+pom.xml
+
+↓
+
+Parent POM
+
+For example:
+Spring Boot parent POM
+
+↓
+
+Maven Super POM
+
+Built into Apache Maven and provides default repositories, plugin versions, build settings, etc.
+
+↓
+
+Effective POM
+Final merged configuration used by Maven
+Quick Comparison
+Feature	pom.xml	Effective POM
+Created by	Developer	Maven
+Editable	Yes	No (generated)
+Contains only project-specific settings	Yes	No
+Includes inherited settings	No	Yes
+Includes Maven defaults	No	Yes
+Used directly by Maven build	Indirectly	Yes (final merged result)
+File size	Usually small	Often very large
+Simple way to remember
+pom.xml = What you wrote.
+Effective POM = What Maven actually sees after inheritance, defaults, and profile resolution are applied.
+
+When we are creaating a project then we need to define some configurations but Maven provides you with some default templates
+k/a Archetypes that have some already defined configurations and the already installed or downloaded dependencies
+like SpringMVC,SpringJDBC,log4j,etc.
+In Maven, an archetype is a project template used to generate the initial structure of a project.
+Instead of manually creating folders like src/main/java, src/test/java, and pom.xml, you can use an archetype and Maven will create everything for you.
+Maven asks you to choose an archetype and then generates a project structure.
+For example, the archetype maven-archetype-quickstart creates:
+
+my-app/
+├── pom.xml
+└── src
+    ├── main
+    │   └── java
+    │       └── App.java
+    └── test
+        └── java
+            └── AppTest.java
+Q.Why use archetypes?
+Saves time
+Ensures a standard project structure
+Reduces setup errors
+Useful for creating similar projects repeatedly
+Internal working of Maven:
+When we are downloading any of the dependencies in our project then we may face some or the other dependency issues or the 
+version issues,so to resolve them we need to know the internal working of the Maven
+So,when we are writing any dependency to be downlooaded in pom.xml,the Maven first looks in your local maching(m2 folder)
+if that particular dependency is already present then it is downloaded from there only and if it is not present,then it is downloaded from the central Repository
+or the mvn Repository and Maven keeps a copy of that dependency in the m2 folder for future reuse
+
+//---------------------------------------JDBC NOTES--------------------------------------------------
+//We can store the data in the int or String etc.but as you close the application,this data will be lost
+//So,we can sotre the data in the .txt file but then it would be hard to search and to maintain the relationship(name,age)
+//And for that ,we have RDBMS but to interact with RDBMS,We need SQL
+//But the user does not know SQL and so we need an application which can work with this RDBMS
+//But how this application interacts with different kinds of Databases,through JDBC API which provides classes and the implementations for connecting with different databases
+//The DBMS provides you with a JAR file which provides the implementation of the JDBC to connect your application with the database
+//JDBC is an API
+
+Q.What is the difference between Statement and the PreparedStatement
+
+Statement and PreparedStatement are both JDBC interfaces used to execute SQL queries, but they differ in how they handle SQL and parameters.
+
+1. Statement
+
+With a Statement, you build the SQL query as a complete string.
+
+Statement st = conn.createStatement();
+
+String name = "John";
+ResultSet rs = st.executeQuery(
+    "SELECT * FROM users WHERE name = '" + name + "'"
+);
+Characteristics
+SQL is compiled by the database every time it is executed.
+Parameters are concatenated into the query string.
+Vulnerable to SQL Injection if user input is not handled carefully.
+Suitable for one-time, static queries.
+2. PreparedStatement
+
+With a PreparedStatement, you write the SQL once using placeholders (?).
+
+PreparedStatement ps =
+    conn.prepareStatement(
+        "SELECT * FROM users WHERE name = ?"
+    );
+
+ps.setString(1, "John");
+
+ResultSet rs = ps.executeQuery();
+Characteristics
+SQL is precompiled by the database.
+Parameters are supplied separately using methods like setString(), setInt(), etc.
+Protects against SQL Injection.
+More efficient when the same query is executed multiple times with different values.
+SQL Injection Example
+
+Suppose a user enters:
+
+' OR '1'='1
+
+With Statement:
+
+String input = "' OR '1'='1";
+
+String query =
+    "SELECT * FROM users WHERE username = '" + input + "'";
+
+The final query becomes:
+
+SELECT * FROM users WHERE username = '' OR '1'='1'
+
+which may return all users.
+
+With PreparedStatement:
+
+PreparedStatement ps =
+    conn.prepareStatement(
+        "SELECT * FROM users WHERE username = ?"
+    );
+
+ps.setString(1, input);
+
+The input is treated as data, not SQL code.
+
+Performance Difference
+Statement
+
+Every execution:
+
+Parse SQL
+↓
+Compile SQL
+↓
+Execute
+PreparedStatement
+
+First execution:
+
+Parse SQL
+↓
+Compile SQL
+↓
+Store execution plan
+
+Subsequent executions:
+
+Reuse plan
+↓
+Execute
+
+This makes repeated executions faster.
+
+Comparison
+Feature	Statement	PreparedStatement
+SQL contains placeholders (?)	No	Yes
+Parameters set separately	No	Yes
+Protection from SQL Injection	No	Yes
+Query precompiled	No	Yes
+Better for repeated execution	No	Yes
+Performance	Slower for repeated queries	Faster
+Recommended in real applications	Rarely	Almost always
+Example
+
+Statement
+
+Statement st = conn.createStatement();
+st.executeUpdate(
+    "INSERT INTO users VALUES (1, 'John')"
+);
+
+PreparedStatement
+
+PreparedStatement ps =
+    conn.prepareStatement(
+        "INSERT INTO users VALUES (?, ?)"
+    );
+
+ps.setInt(1, 1);
+ps.setString(2, "John");
+
+ps.executeUpdate();
+
+In modern Java applications, PreparedStatement is generally preferred because it is safer, cleaner, and usually more efficient.
+
+//--------------------------------------------HIBERNATE NOTES----------------------------------------------------------------
+//When we want to store the data we can store that data into a variable fortemporary purpose but as soon as we close the application,that saved data is lost.
+//So,we want to store the data permanently and we can store the data in the file but how are we going to search for a paricular data and how are we going to map the different fields like (name,age) so that is the problem
+//So,here comes the role of RDMBS and to connect our application with the database we are using the JDBC but in JDBC also,we have to manually write the query and as a developer you must have complete knowledge of SQL and also optimization,performance,caching are the main issues while using the JDBC
+//So,here comes the Hibernate 
+//Hibernate is an ORM framework which takes the java Object and store it in the database and we do not have to manually write the query,it has some functions and interfaces which do the work for us
+//When we have to store the data into the database,then we have to mention what is the name of the table,how many columns,what are the names of each of the columns,what are the datatypes,etc.
+//But when we use the ORM framework like Hibernate,all these things are done automatically
+//Basically,an ORM framework like Hibernate maps the JAVA object with RDBMS relation as follows:
+class name->Relation name
+no of instance variables->no of columns
+name of instance variables->name of the columns
+type of instance variables->datatype of columns
+data of object->row data
+ADVANTAGES OF USING AN ORM(HIBERNATE):
+1)Increase the productivity of the Developer
+2)optimization
+3)caching
+4)Easier to maintain the hibernate code
+5)You do not have to write the SQL queries
+6)Easier to port
+7)Perfomance is better
+
+-----------------------------------------------SPRING NOTES----------------------------------------------------------------
+Spring is a light weight framework which works on the POJO
+Springboot works on the Spring
+Spring is used to make enterprise level web based applications
+Spring makes java reactive,productive
+Spring helps us to make microservices,cloud based apps,web based apps,serverless apps
+Spring has good Features,good community,good documentation
+Tomcat is a server,it is a servlet container
+Maven creates its own project structure which is same and does not depend on which IDE we are using
+The community version of Intellij IDE does not support spring support directly and even it does not have sping plugins
+Plugins in Maven/Gradle
+Plugins are extensions that add extra functionality to your build tool. By default, Maven/Gradle can only do basic things — plugins teach them how to do more specific tasks.
+In Maven
+Plugins are defined in pom.xml under <build><plugins>:
+IOC and DI:
+IOC simply means that we are inverting the control
+As a programmer we have many roles like we have to manually create the object and also we are responsible to control the flow of the application
+Also,as a programmer,we need to create the object,maintain the object,destroy the object and while doing all these,we forget the main business logic
+So,as the programmers,we want someone else to create,maintain and destroy the objects for us and that is we are giving the control to someone else(Spring framework) and that is k/a IOC.It is a principle
+To achieve this,in spring,we have something called the IOC containers,where all the objects created are kept
+Spring framework will create the objects for use and keep those created objects inside the IOC container and that is your Spring IOC and the container is your IOC container
+And this conecpt is basically a principle and to achieve this principle,we use a design pattern DI where you have the objects there but someone else has to inject those objects into your application
+Suppose we have two dependent classes Laptop and the CPU and we have the objects of both these classes already created in the IOC container,now,suppose in the Laptop class ,we need a CPU Object,how will we inject the object of CPU in the Laptop class and that is done by DI
+Using Spring is not just creating the objects but also injecting them into your application.That is your DI design pattern which we use to implementat IOC principle
+So,IOC is a principle and DI is a design pattern using which we implement the IOC principle
+Q.What is the difference between Spring and Springboot?
+Springboot works on the top of the Spring framework basically SpringBoot internally uses the Spring framework
+In Spring,we have to do a lot of configuration manually(creating the project,configuring the xml file,creating the beans) but the SpringBoot provides you with a project structure which you can run directly and that works in the first go
+SpringBoot 3 works on Spring 6
+IOC container is in JVM

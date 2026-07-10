@@ -1,0 +1,13 @@
+AOP complements OOP.
+AOP solves the problems of cross-cutting concerns(Cross-Cutting Concerns->A cross-cutting concern is functionality that is needed across multiple layers/classes of your application but is not part of the core business logic.)
+
+SEE THIS CHAT(Start reading after the Prompt:What are Cross cutting concerns)->https://claude.ai/share/d233982d-652b-4afe-8049-44799b4d5d2c
+
+Suppose we want to make logs,security of our app,improving our performance,validating the user inputs,handle the exceptions
+So, we have to write our code in the service layer and that will make our code bulky and if we give our code to some colleague then he will face difficulty in finding the main business logic
+So,we have to create a new file where we can do all these things
+and that is ,separation of concerns but wait we have to call all these methods for all our controllers right?
+for e.g->for updateJob() method,we have to callthe method to log details,to validate the user inputs and we have tod o that for every other methods,but AOP makes it easy for us so that all hese methods will be called automatically
+Now,we are working with the spring-boot-rest project in intllij
+and solve some Cross-cutting concerns like logging,etc.
+Open the project spring-boot-rest and we have created a new package:aop and in that package,we have created a new class LoggingAspect(AAGE K NOTES WHI MILENGE)

@@ -1,0 +1,324 @@
+Q.Why do we need Docker?
+Ans->The "works on my machine" problem
+Before Docker, an app might run perfectly on a developer's laptop but break in production because:
+
+Different OS versions
+Different versions of Python/Node/Java/etc.
+Missing system libraries
+Different environment variables or config
+In short: Docker solves the problem of "my code needs a very specific environment to run correctly, and getting that environment set up consistently across machines/people/servers is tedious and error-prone." It trades that pain for a single, reproducible, portable package.
+Why Virtualization Emerged
+The starting problem: Software that works on a developer's machine often fails on someone else's, even after time-consuming setup, because environments differ.
+What virtualization actually is:
+
+Every computer has layers: hardware → operating system (host OS) → software/applications. Users never interact with hardware directly — everything goes through the OS.
+Virtualization lets you run a second OS on top of your host OS by tricking it: instead of installing a guest OS directly on physical hardware (which isn't possible), you insert a "virtual machine" — software that pretends to be hardware.
+The resulting stack: physical hardware → host OS → hypervisor (VM software like VMware) → virtual machine → guest OS → application.
+
+How it solves the original problem:
+
+Because the guest OS runs on virtual (not physical) hardware, it can be saved as a complete "image" — a snapshot file capturing the OS and everything installed on it (web server, database, app, configs, etc.).
+That image can be copied to any other machine running a hypervisor, and it will run identically there — no need to redo setup. This means testing and production teams get the exact same environment the developer used, eliminating "works on my machine" issues.
+
+Why virtualization became popular beyond just this use case:
+
+Physical servers have far more CPU/RAM than a single app typically needs, so running only one app per server wastes resources.
+But running multiple apps directly on one OS is risky — they can interact and lack isolation (e.g., a banking app and a crypto exchange app on the same OS).
+Solution: run multiple virtual machines (each with its own guest OS) on one physical server via a hypervisor, one app per guest OS. This gives real isolation while still using the server's full capacity.
+
+The downside:
+
+Running a full guest OS just to isolate one application is resource-heavy — it wastes significant RAM and CPU, since you're shipping/running an entire OS, not just the app.
+Licensing costs multiply: you pay for the host OS license and then again for each guest OS license (and again for paid Linux distributions' services).
+
+Conclusion: Virtualization solves the consistency and isolation problems, but at a real cost in resources and licensing. This sets up containerization as the next-generation solution to be covered in the following video — one that aims to keep the benefits of isolation and portability without the heavy overhead of full virtual machines.
+
+Q.What is the difference between Containerization and the Virtualization?
+Do not give answer just on the basis of the shared transcript
+Reply by applying your own brains
+ANS->
+
+The fundamental difference: what layer of the stack you're isolating at
+Virtualization isolates at the hardware level. A hypervisor (Type 1 like VMware ESXi/KVM/Xen, or Type 2 like VirtualBox/VMware Workstation) emulates virtual hardware — virtual CPU, virtual memory, virtual disk, virtual NIC. Each VM then boots its own kernel and runs a complete, independent OS on top of that virtual hardware. As far as the guest OS is concerned, it's talking to real hardware — it has no idea it's virtualized.
+
+Containerization isolates at the OS/kernel level. There's no hypervisor and no separate kernel per container. Instead, the host kernel uses features like:
+
+Namespaces (Linux) — give each container its own isolated view of process IDs, network interfaces, mount points, hostname, users, etc.
+cgroups (control groups) — limit and account for CPU, memory, disk I/O, and network usage per container.
+Union/overlay filesystems (like OverlayFS) — let containers layer a lightweight filesystem on top of shared base images.
+All containers on a host share that one kernel. A container is really just a regular process (or group of processes) that the kernel has been told to "see" a restricted view of the system.
+
+Why this leads to the practical differences
+Overhead: A VM has to boot an entire kernel and OS — that's real CPU cycles, real memory, real disk space, even if the app inside is tiny. A container just starts a process; there's no kernel to boot, so it starts in milliseconds and adds almost no memory overhead beyond the app itself.
+Density: Because containers are so much cheaper, you can run hundreds of containers on a machine that might only handle a dozen VMs comfortably.
+Isolation strength: A VM's isolation boundary is the hardware abstraction — a kernel exploit in one guest OS generally can't escape to the host or other VMs, because they're not even sharing a kernel. A container's isolation boundary is the host kernel itself — if there's a kernel vulnerability, in principle a process could escape its namespace and affect the host or other containers. This is why VMs are still considered the stronger security boundary for hard multi-tenancy (e.g., cloud providers isolating different customers' workloads).
+OS flexibility: With VMs, each guest can run a totally different OS — Windows guest on a Linux host, or vice versa — because the hypervisor is emulating generic hardware, not sharing a kernel. With containers, all containers on a host must be compatible with the host's kernel (in practice, Linux containers need a Linux kernel; you can't run a native Windows container on a Linux kernel without some additional virtualization layer underneath).
+Portability of images: Container images are just app + dependencies layered as filesystem diffs, so they tend to be much smaller (megabytes) than VM images (gigabytes, since they include a whole OS).
+A useful mental model
+Think of a physical apartment building:
+
+Virtualization is like giving each tenant their own separate house, each with its own foundation, plumbing, and utilities — completely self-contained, but expensive and slow to build.
+Containerization is like giving each tenant their own apartment in the same building — they share the building's foundation and plumbing (the kernel), but each unit is walled off and has its own space. Much cheaper and faster to set up, but a serious structural failure in the shared building affects everyone.
+One nuance worth knowing
+The line has blurred somewhat: technologies like Kata Containers or gVisor try to give containers VM-like isolation (sometimes by running each container in a lightweight micro-VM) precisely to close that security gap while keeping much of the speed and density benefit of containers. And Windows containers on Windows use something conceptually similar. So "containers vs. VMs" isn't always a hard binary in modern infrastructure — but the core distinction (shared kernel vs. separate kernel) is still the right mental model to start from.
+
+
+Q.Does Containerization remove the need for Virtualization
+ANS->
+No — containerization doesn't replace virtualization; they solve overlapping but distinct problems, and in practice most real infrastructure uses both together.
+
+Why virtualization still matters
+1. Multi-tenancy and strong security isolation
+
+Cloud providers (AWS, Azure, GCP) fundamentally rely on virtualization to isolate different customers from each other. If AWS ran every customer's workload as plain containers sharing one kernel, a kernel exploit in one customer's container could theoretically compromise another customer's data on the same physical machine. VMs give a much harder isolation boundary (separate kernels), which matters enormously when tenants don't trust each other.
+
+2. Running different operating systems
+
+Containers share the host kernel, so Linux containers need a Linux kernel underneath. If you need to run Windows and Linux workloads on the same physical hardware, or run a completely different OS, you need virtualization (or, on a Mac/Windows machine, that's why Docker Desktop actually runs a lightweight Linux VM under the hood to let you run Linux containers at all).
+
+3. Containers actually run inside VMs in most cloud environments
+
+This is the big one: when you spin up a container on AWS ECS, Google Cloud Run, or most managed Kubernetes services, that container is typically running inside a virtual machine, not on bare metal. The cloud provider uses virtualization to isolate different customers' entire environments, and then containerization runs on top of that to efficiently pack many workloads within each customer's VM allocation. So it's not "containers vs. VMs" — it's often "containers on top of VMs."
+
+4. Legacy and specialized workloads
+
+Some applications need a full OS environment, kernel-level customization, or specific OS versions that don't fit the "shared kernel" container model. VMs remain the right tool there.
+
+Where containers genuinely reduced the need for VMs
+That said, containers did significantly shrink one specific use case virtualization used to dominate: running one app per isolated environment on a single trusted server (e.g., a company's own internal servers, or a single-tenant cloud instance). If you're not worried about isolating mutually distrusting parties, containers give you nearly all the isolation benefit at a fraction of the resource cost, which is why they took over most of the "microservices on our own infrastructure" use case.
+
+Bottom line
+Think of it less as "containerization replaced virtualization" and more as "containerization added a lighter-weight layer above virtualization for the cases where you don't need hardware-level isolation." Modern infrastructure is usually layered: physical hardware → hypervisor → VMs → container engine → containers. Each technology is solving isolation at a different layer, and they complement each other rather than compete.
+
+How Containerization Solves Virtualization's Problems
+The setup: In virtualization, the stack is hardware → host OS → hypervisor → guest OS → application. To share your app, you have to hand over the entire guest OS image, which is heavy. This gets worse if you need to run multiple applications, since each one needs its own guest OS on the hypervisor — running five or six guest OSes at once is very resource-intensive.
+The containerization alternative: Instead of hardware → host OS → hypervisor → guest OS, you simplify to hardware → host OS → container software (like Docker or Podman) → containers. There's no separate guest OS at all. You install one piece of container software, and it can run multiple containers simultaneously.
+How development changes: Rather than building your app directly on the host OS, you build it inside a container. The container holds everything the app needs — compiler, web server, database connections, etc. When it's time to share your work, you don't hand off the whole project or an OS image — you hand off the container itself. That same container moves from your machine to the testing team, then to production, then potentially to the cloud (since most cloud platforms support Docker), and it behaves identically at every stage because everyone just needs Docker installed, which is a simple, quick install.
+Advantages of Containers Over VMs
+
+Isolation — Each container runs independently without interfering with others, even though they share the same host OS.
+Lower resource load — Since there's only one OS on the machine (not multiple guest OSes), the system carries less overhead.
+Speed — Starting a container is fast because you're not booting an entire OS, unlike VMs, which take time to start up from an image.
+Security — The isolation between containers also provides a safety benefit.
+Portability — Containers are easy to move between machines, compared by the speaker to how shipping containers work in the shipping industry.
+Scalability — The same container can be run in multiple instances across machines to scale an application.
+Consistency — If it works on your machine, it will work identically everywhere else the container runs.
+
+Core Definition
+Containerization essentially means packaging your software along with all its configuration into a container, then shipping that package to other teams or machines — with the entire environment guaranteed to behave consistently wherever it runs.
+The video closes by noting that Docker will be the specific tool used to implement containers going forward in the course, since it's the most well-known option among several available (Docker, Podman, etc.).
+Summary: What is Docker?
+Core definition: Docker is a platform and set of tools designed to achieve containerization.
+The transcript breaks down Docker's key components:
+1. Docker Engine
+The core component responsible for creating and managing containers. Users interact with it through command-line commands.
+2. Containers
+The fundamental concept Docker provides — a way to run software in isolated environments inside Docker.
+3. Images
+An image is described as a lightweight "blueprint" of a running container. Since you can't hand someone a live running container, you save it as an image instead — a file capturing everything set up (compiler, web server, database, configuration). This image can then be used to run containers on other machines, and a single image can spin up multiple containers if you need to scale.
+4. Dockerfile
+To create an image, you write a Dockerfile, where you specify exactly what's needed for your project — required software, setup steps, and configuration. Docker doesn't generate this automatically; the user must define it.
+5. Docker Hub
+A central repository (described as similar to cloud storage) where pre-built images for common software are already available — for example, images for Tomcat or MongoDB — so users don't need to build every image from scratch themselves.
+6. Networking
+Containers have their own built-in networking, but if you need to connect a container to something running on your local machine (the video's example: connecting a browser to a container), you need to expose network ports from the container.
+7. Volumes
+Docker's mechanism for persistent data storage, since data inside a container isn't automatically kept permanently.
+8. Docker Compose
+Used when an application requires multiple containers working together, rather than just one.
+Conclusion: Together, these components are what make Docker a full platform for running containers in a way that's portable, secure, and scalable. The video ends by noting that setup and running an actual container will be covered in the next lesson.
+
+What are the functions of the following commands?
+1)docker run Hello-world
+2)docker ps
+3)docker ps -a
+4)docker images
+
+Here's what each command does:
+
+1) docker run hello-world
+Runs a container from the hello-world image.
+
+If the image isn't already on your machine, Docker automatically pulls it from Docker Hub first.
+It then creates and starts a container from that image.
+The hello-world image is a minimal test image — it simply prints a message confirming that your Docker installation is working correctly, then the container exits (since it has no ongoing process to run).
+This is the standard "sanity check" command to verify Docker is installed and functioning properly.
+2) docker ps
+Lists all currently running containers.
+Shows info like:
+
+Container ID
+Image used
+Command running inside it
+When it was created
+Status (e.g., "Up 5 minutes")
+Ports exposed
+Container name
+Since hello-world exits immediately after printing its message, it won't show up here — this only shows active/running containers.
+
+3) docker ps -a
+Lists all containers — running, stopped, and exited.
+
+The -a flag stands for "all."
+This is how you'd see your hello-world container after it ran and exited, since docker ps alone wouldn't show it.
+Useful for seeing container history, checking why something stopped, or finding old containers you may want to remove.
+4) docker images
+Lists all Docker images stored locally on your machine (not containers — the images/blueprints themselves).
+Shows:
+
+Repository name (e.g., hello-world)
+Tag (e.g., latest)
+Image ID
+When it was created
+Size
+After running docker run hello-world, you'd see the hello-world image listed here, since Docker downloaded and cached it locally.
+
+Quick way to remember the distinction:
+
+docker images → what blueprints do I have?
+docker ps → what's currently running?
+docker ps -a → what has ever run (running + stopped)?
+Deleting images: If a container built from an image is still running, Docker blocks image deletion with an error, requiring you to delete the running container first before removing the image.
+Docker Hub
+The instructor also shows Docker Hub itself — the remote repository where all these images actually live. It hosts popular images (Nginx, MongoDB, Node.js, Redis, Ubuntu, etc.), and importantly, users can also push their own custom-built images there, not just pull existing ones.
+
+Getting Help
+Running docker help lists all available commands, including ones covered in this lesson: run, exec, ps, build, pull, push, images, login/logout, search, pause, rm, rmi, start, and stop.
+Removing Containers and Images
+Key rule discovered: You must remove a container before you can remove the image it depends on — attempting to delete an image still tied to a stopped container throws an error requiring a forced removal or the container's prior deletion.
+Commands demonstrated:
+
+docker ps -a — lists all containers (running and stopped) to find their IDs
+docker rm <container_id> — removes a specific container (works only once the container is stopped)
+docker rmi <image_id> — removes a specific image (only works once no containers depend on it)
+
+The instructor demonstrates the correct order: remove the container first, verify with docker ps -a (empty), then remove the image, verify with docker images (empty).
+Building a Container Step-by-Step
+Rather than using docker run (which bundles multiple steps together), the instructor breaks down the full manual process:
+
+docker search <image_name> — searches Docker Hub's history for available images, showing which ones are official (marked accordingly)
+docker pull <image_name> — downloads the image locally (using the default "latest" tag if unspecified)
+docker create <image_name> — creates a container from the pulled image and returns a container ID (note: the ID shown is truncated; the actual ID is much longer)
+docker start <container_id> — starts the created container (can use just the first few characters of the ID)
+
+After running, the container shows as "created" and then "exited" once its task completes.
+Additional Commands Covered
+
+docker stop <container_id> — stops a running container (has no effect if already stopped)
+docker pause <container_id> — pauses a running container (only works on containers currently running, not stopped ones)
+
+Key Takeaway
+The docker run command is essentially a shortcut that automatically performs the full sequence — search/pull, create, and start — in one step. Understanding each individual command (search, pull, create, start, stop, pause, rm, rmi) gives more granular control over container and image lifecycle management, which docker run normally handles behind the scenes.
+
+DOCKER DAEMON->SEE THE SCREENSHOT
+
+Give the summary of this transcript in paragraph formSummary: Docker Architecture
+This lesson consolidates everything covered so far into a clearer picture of Docker's overall architecture. As a user or developer, you never interact with Docker directly — instead, you go through the Docker client, which is the interface that sends your commands (like the ones practiced earlier) to Docker itself. Importantly, the client isn't a separate installation; it comes bundled with Docker when you install it. On the other end, Docker connects to a registry — a remote repository of images, which can be public (like Docker Hub, used throughout the course) or private (common in companies that don't want to expose their images publicly).
+Inside Docker itself, several components work together: images and containers (both already explored hands-on), a networking component to handle connectivity, and volumes for storage. The key new concept introduced here is the Docker daemon, also referred to as "dockerd." The daemon is essentially a background process that does the actual work — pulling images, creating and running containers, configuring networks, and setting up volumes. When you issue a command through the client, that request passes through an API, which then relies on the daemon to carry out the task, such as contacting the registry to fetch an image. In short, the daemon is the "engine" running behind the scenes that fulfills every command you've been using — the client simply provides the way to talk to it, and the daemon is the one silently doing all the real work.
+
+Summary: Running JDK Inside a Docker Container
+This lesson explores how to run Java (JDK) inside a Docker container, motivated by a common real-world scenario: a Java developer needs JDK installed locally to compile, debug, and run code, but sharing a project with colleagues traditionally means also sharing the entire JDK setup. Instead, the goal is to package the project and its runtime together inside a single container. Before diving into Docker, the instructor first demonstrates JShell (a feature introduced after Java 8 that lets you run Java commands interactively) locally on the machine, creating a variable and printing "Hello World" to show what it looks like outside a container.
+The focus then shifts to getting a JDK image into Docker. Since no images exist locally yet, the instructor searches Docker Hub for OpenJDK, noting that multiple official options are available (including one from Eclipse), and highlights an important consideration: images are built for specific system architectures (e.g., ARM64 for Apple Silicon vs. AMD64 for Windows/most servers), so it's important to choose a tag compatible with your machine's architecture. After identifying a suitable OpenJDK version and tag, the image is pulled using docker pull, then verified with docker images.
+Running the container with a basic docker run command starts JShell but exits immediately rather than staying open for interaction. To fix this, the instructor uses the -i (interactive) flag instead of -d (detached mode), which keeps the container running in the foreground so commands can be entered directly — successfully creating a variable and printing "Hello World" from inside the container this time. Checking docker ps confirms the container is still actively running. In this way,we can run jdk on a container
+The lesson closes by raising the next challenge: how to run an actual application (whether simple or more complex, like a Spring Boot web app) inside this JDK-equipped container — a topic to be covered in the following video.
+
+Now, we will learn how to containerize a SpringBoot/Spring Web Application--------------------------------------
+Summary: Building a Spring Boot App to Package into the JDK Container
+This lesson walks through creating a simple Spring Boot web application, with the end goal of eventually packaging it into the same Docker container running JDK from the previous lesson. The instructor starts at start.spring.io to generate a basic Maven-based Java project, selecting Spring Boot 3.1.5, setting a group ID and artifact name, and choosing jar packaging so the finished project can later be placed inside a container. After downloading and unzipping the project, it's opened in IntelliJ IDEA (Community edition).
+To make the app actually produce visible output, the instructor adds a simple HelloController class with a REST endpoint that returns "Hello World" on the homepage, using the @RestController annotation to return JSON. Running the app locally initially fails due to a port conflict (likely from another running container), which is resolved by changing the server port to 8081 in application.properties. After restarting, the app works correctly, confirmed by visiting the endpoint in a browser and seeing "Hello World" returned.
+The next step is packaging the app into an executable jar file. This involves configuring the pom.xml build section to specify the final jar name (RestDemo.jar), then running the Maven package goal (either through the IDE or via the mvn package terminal command) to generate the jar inside the project's target folder. Once built, the instructor demonstrates running the jar directly with java -jar and confirms it still works correctly when accessed in the browser.
+With both a working JDK-based container and a packaged Spring Boot jar file now ready, the lesson closes by setting up the next challenge: taking this jar file and getting it running inside the existing container, which will be covered in the following video.
+
+
+Summary: Copying the JAR into the Container and Creating the Final Image
+This lesson walks through the final steps of getting a Spring Boot application running inside a Docker container. Starting with a running JDK container, the instructor first uses docker exec <container_name> ls /tmp to inspect the container's filesystem and confirm the /tmp folder as the destination for the JAR file. The actual copy is performed with docker cp target/rest-demo.jar <container_name>:/tmp, and the copy is verified by re-running the ls /tmp command, which now shows the jar file present alongside the container's existing folder.
+With the jar inside the container, the next step is turning this container into a reusable image using docker commit <container_name> telusko/rest-demo:v1. However, running this first version (v1) simply launches JShell by default, since that was the container's original default command — not the intended Spring Boot app. To fix this, the instructor creates a second version (v2) using docker commit with a --change flag that overrides the default CMD, specifying the command as a JSON-style array (java, -jar, and the jar's path) enclosed in double quotes.
+Running the v2 image successfully starts the Spring Boot application instead of JShell, but visiting it in a browser initially fails. This is explained by the fact that Docker containers have their own internal network separate from the host machine, so a port running inside the container isn't automatically accessible outside it. The fix is to explicitly publish the port using the -p flag (mapping the container's port to the same port on the host machine). After adding this, the application becomes accessible in the browser and successfully displays the expected output.
+The lesson closes by emphasizing the core benefit of this workflow: once the image is built correctly, it can be pushed to Docker Hub and pulled/run on any other machine with Docker installed, guaranteeing consistent behavior everywhere — the central promise of containerization demonstrated end-to-end with a real application.Also list all the commands usedAll Commands Used in This Transcript
+1. Check running containers:
+bashdocker ps
+2. Inspect files inside the container:
+bashdocker exec <container_name> ls -a
+3. Check contents of the /tmp folder inside the container:
+bashdocker exec <container_name> ls /tmp
+4. Copy the JAR file into the container:
+bashdocker cp target/rest-demo.jar <container_name>:/tmp
+5. Verify the file was copied (re-run to confirm):
+bashdocker exec <container_name> ls /tmp
+6. Create an image from the container (v1 — default CMD, runs JShell):
+bashdocker commit <container_name> telusko/rest-demo:v1
+7. List available images:
+bashdocker images
+8. Run the v1 image (unintentionally launches JShell):
+bashdocker run telusko/rest-demo:v1
+9. Create an image with a custom CMD to run the JAR (v2):
+bashdocker commit --change='CMD ["java","-jar","/tmp/rest-demo.jar"]' <container_name> telusko/rest-demo:v2
+10. Run the v2 image (runs correctly, but port not exposed yet):
+bashdocker run telusko/rest-demo:v2
+11. Run the v2 image with port published to the host machine:
+bashdocker run -p 8081:8081 telusko/rest-demo:v2You've used 90% of your session limit
+
+
+Summary: Automating Image Creation with a Dockerfile
+This lesson addresses a key limitation from the previous approach: manually copying a jar into a container and running docker commit with custom CMD flags every time a project changes is tedious and error-prone, especially as projects grow more complex with multiple images, commands, and services. The solution introduced here is the Dockerfile — a single file that captures all the setup steps once, allowing image creation to be automated with a single command going forward.
+Creating the Dockerfile involves three main instructions. First, FROM openjdk:22-jdk specifies the base image to build on top of. Second, instead of using docker cp manually, the ADD instruction copies the jar file from the local target folder into the image, specifying both a source and destination path. Third, rather than relying on docker commit --change to set the run command, the Dockerfile uses ENTRYPOINT to directly specify how the application should run (java -jar plus the jar's filename). The instructor notes that exposing a port via EXPOSE is optional at this stage and will be covered later.
+Once the Dockerfile is written, building the image requires just one command: docker build -t telusko/rest-demo:v3 . — using -t to tag the image (this time versioned as v3) and . to specify the current directory as the build context. Running this command triggers Docker to read the Dockerfile, load a .dockerignore file if present (similar to .gitignore), pull metadata for the base JDK image, and build the image layer by layer — notably reusing cached layers from earlier steps to speed up the process significantly.
+After confirming the image was created successfully via docker images, the instructor runs it using the same docker run -p 8081:8081 pattern as before, this time referencing the v3 image. The application starts correctly and is verified working in the browser, producing the same "Hello World" output as earlier versions. The core takeaway is that a Dockerfile eliminates repetitive manual steps — once written, any future image rebuild (after code changes) requires only a single docker build command rather than repeating multiple manual commit and copy operations each time.You are out of free messages until 3:00 AM
+
+
+Now,we are going to make a project to show how to run two containers for one app(student-app):
+The video introduces the next step in using Docker by moving from a single-container Spring Boot application to an application that works with multiple containers, such as one for the application and another for a database. The instructor explains that while a standalone Spring Boot application can easily be containerized and shared, real-world applications typically depend on databases or other services, making multi-container setups necessary. To prepare for this, a new Spring Boot project called Student App is created using Spring Initializr with Java 17, Maven, Spring Web, Spring Data JPA, and the PostgreSQL driver.
+
+The instructor then builds a simple REST API that manages student data. A Student model is created with fields for ID, name, and age, along with constructors, getters, setters, and a toString() method. A REST controller exposes an endpoint to retrieve student records, initially returning hardcoded data. During development, common issues such as dependency errors, port conflicts, and application configuration are resolved, including changing the server port to 8090.
+
+Next, the application is connected to a PostgreSQL database. A JPA repository is created to perform CRUD operations, and the Student class is converted into a JPA entity using annotations like @Entity, @Id, and @GeneratedValue. Database connection properties—including the JDBC URL, username, password, and Hibernate configuration—are added to the application's configuration file. The instructor also enables automatic execution of SQL initialization scripts and creates a data.sql file containing sample student records, allowing the database to be populated automatically when the application starts.
+
+Finally, the REST controller is updated to fetch student records directly from the database using the repository instead of returning hardcoded values. After resolving a missing default constructor issue required by JPA, the application successfully retrieves student data from PostgreSQL. The video concludes by highlighting that the application now consists of both a Spring Boot service and a PostgreSQL database, setting the stage for the next lesson, where both components will be containerized and managed together using Docker and Docker Compose.
+
+
+
+
+
+
+In this video, the instructor begins the process of containerizing the previously developed Spring Boot Student App, which is connected to a PostgreSQL database. The application is already functioning correctly: it reads student data from the database, and a data.sql file is used to insert sample records automatically when the application starts. The instructor notes that because the application has been run multiple times, the sample data has been inserted repeatedly, resulting in duplicate records. He clarifies that this behavior is only for demonstration purposes; in real-world applications, dummy data is typically inserted once during initial setup, and afterward, users populate the database through the application's functionality.
+
+The focus then shifts to Docker. Unlike the earlier example of containerizing a simple Spring Boot application, this project requires two separate containers—one for the Spring Boot application and another for the PostgreSQL database. The first step is to containerize the application itself by reusing the Dockerfile created in a previous project. The instructor copies the existing Dockerfile into the new project and updates it to reflect the current project name, replacing the old JAR file name with student-app.jar. To simplify the generated JAR file name, he modifies the Maven pom.xml by adding the <finalName> element under the build configuration so that the packaged artifact is named student-app.jar instead of the default versioned filename. After refreshing the Maven project, he executes the Maven goal mvn clean package, which cleans the target directory and generates the new JAR file required by the Docker image.
+
+Next, the instructor introduces Docker Compose, explaining that it is a tool bundled with Docker Desktop that simplifies the management of multiple containers. Rather than starting each container individually, Docker Compose allows all required services to be started or stopped with a single command such as docker-compose up. Since the application image has not yet been built, he demonstrates using docker-compose up --build, but Docker returns an error indicating that no configuration file exists. This leads to the creation of a docker-compose.yml file, which contains the configuration for all containers in the project.
+
+Before writing the Docker Compose configuration, the instructor briefly explains the advantages of YAML (YML) over traditional properties files. In a properties file, repeated prefixes such as spring.datasource appear on every line, whereas YAML uses indentation to group related settings under a common parent, reducing repetition and making configurations easier to read. Although Spring Boot applications can also use application.yml instead of application.properties, the instructor continues using the properties file for the application itself and reserves YAML for Docker Compose.
+
+Inside docker-compose.yml, the instructor specifies version 3.7 (noting that newer versions such as 3.8 may also work depending on when the viewer watches the course). Under the services section, he defines two services: app and postgres. For the app service, the configuration instructs Docker Compose to build the Docker image from the project's Dockerfile, which now packages student-app.jar. The application's ports are also mapped so that host port 8090 forwards requests to container port 8080, matching the server configuration used earlier after resolving a port conflict.
+
+For the PostgreSQL service, instead of building an image locally, Docker Compose pulls the official postgres:latest image. The instructor then configures several environment variables, explaining that the database credentials used by the Docker container should be different from those configured for the PostgreSQL server installed directly on the local machine. He sets a custom username (navin), password (1234), and database name (telusko). Port mapping is also configured so that the container's default PostgreSQL port 5432 is exposed as a different host port (for example, 5433) to avoid conflicts with the PostgreSQL instance already running on the host computer.
+
+After completing the initial Docker Compose configuration, the instructor executes docker-compose up --build. Docker successfully finds the configuration file, builds the application image, and begins creating the containers. Running docker images confirms that a new image named student-app-app has been created. However, the startup process fails with several errors because another instance of the application is still running and because the application cannot establish a database connection. The instructor emphasizes that debugging is an essential skill and carefully examines the logs instead of immediately guessing the cause. The primary error reported is "Connection refused," indicating that although the containers exist, they cannot communicate correctly.
+
+The instructor explains the underlying networking issue. Docker provides its own internal networking infrastructure, separate from the host machine's network. Additionally, each container operates within Docker's networking environment, meaning that simply exposing ports is not enough to allow seamless communication between the Spring Boot application and the PostgreSQL container. Proper networking configuration is required so that the application container can locate and communicate with the database container. The video concludes by explaining that the Dockerfile and an initial docker-compose.yml have been successfully created, but the configuration is still incomplete. The remaining networking changes needed to allow both containers to communicate and function together will be addressed in the next video.
+
+
+
+
+In this video, the instructor continues configuring the Dockerized Spring Boot application so that it can communicate successfully with the PostgreSQL database running in a separate container. He begins by explaining that although Docker Compose is already configured to start two services—the Spring Boot application (app) and the PostgreSQL database (postgres)—the application still cannot connect to the database because the Spring Boot configuration is pointing to the local machine instead of the database container. To resolve this, he updates the application.properties file by replacing localhost in the database connection URL with postgres, which is the service name defined in docker-compose.yml. Since Docker Compose automatically provides DNS resolution between services on the same network, the application can refer to the database by its service name. He also updates the database credentials in the application to match the environment variables configured for the PostgreSQL container, changing the username to navin and the password to 1234, while keeping the database name unchanged.
+
+The instructor then rebuilds the application but encounters an issue during the Maven build because the tests fail. To continue with the demonstration, he explains that tests can be skipped temporarily by using the Maven option -DskipTests with the clean package command or by enabling the Skip Tests option directly in the IDE. He emphasizes that skipping tests is only acceptable during development or demonstrations and is not a recommended practice for production builds. After successfully rebuilding the JAR file, he stops the existing Docker containers using docker-compose down to ensure a clean environment before running docker-compose up --build again.
+
+Although the containers now start without build errors, the application is still inaccessible. Using docker ps, the instructor confirms that both the Spring Boot application and PostgreSQL containers are running. He explains that the remaining problem is related to Docker networking. Even though Docker Compose starts both containers, they must be attached to the same Docker network to communicate reliably. To solve this, he defines a custom network named s-network in the docker-compose.yml file using the default bridge driver. He notes that Docker already maintains several networks, which can be viewed with the docker network ls command, and avoids reusing an existing experimental network by creating a new one specifically for the student application. Both the app and postgres services are explicitly assigned to this shared s-network, allowing them to communicate over Docker's internal network.
+
+After recreating the containers with the updated network configuration, the application still does not respond correctly. The instructor investigates further and discovers that the issue is caused by incorrect port mapping rather than networking itself. He adjusts the port configuration so that the application runs on the expected port and rebuilds the project once more using mvn clean package before starting the containers again. This time, accessing the /getStudents endpoint successfully returns the student data stored in the PostgreSQL database, confirming that the Spring Boot application and PostgreSQL container are communicating correctly through Docker Compose.
+
+To conclude, the instructor reviews what has been accomplished. The project now uses a Dockerfile to build the Spring Boot application's Docker image and a docker-compose.yml file to orchestrate multiple containers. Both the application and PostgreSQL containers run simultaneously on a shared custom Docker network (s-network), enabling seamless communication between them. He also demonstrates that the newly created network appears when listing Docker networks and confirms that both containers are attached to it. Finally, he introduces the next topic—Docker volumes. He explains that although the application is now fully functional, the PostgreSQL data is currently stored inside the container, meaning it will be lost whenever the containers are removed or recreated using docker-compose down. To preserve database data across container restarts and deletions, the next video will demonstrate how to use Docker volumes to store data persistently on the host machine while still allowing the application to run inside containers.
+
+
+
+
+
+In this concluding video of the Docker series, the instructor demonstrates how to use Docker volumes to preserve database data across container restarts and recreations. To test data persistence, he first adds a new endpoint to the Spring Boot application that inserts a dummy student record into the PostgreSQL database. Instead of implementing a complete API that accepts user input, he creates a simple addStudent method mapped to a GET request (/addStudent) that programmatically creates a new Student object, assigns sample values (such as the name Raj and an age), and saves it using the JPA repository's save() method. After modifying the code, he rebuilds the project with mvn clean package, stops the running containers using docker-compose down, and starts them again with docker-compose up --build so the updated application is deployed.
+
+The instructor then verifies the functionality by accessing the /getStudents endpoint, which initially displays the default records loaded from the data.sql script. Calling the /addStudent endpoint inserts a new student into the database, and refreshing the student list confirms that an additional record has been added. Repeating the request inserts another identical record, demonstrating that the endpoint successfully writes new data to the PostgreSQL database. However, when the containers are stopped with docker-compose down and recreated using docker-compose up, the newly added records disappear, leaving only the original entries from data.sql. This demonstrates that, without persistent storage, all data stored inside the PostgreSQL container is lost whenever the container is removed and recreated.
+
+To solve this problem, the instructor introduces Docker volumes, explaining that they provide persistent storage on the host machine rather than inside the container itself. He updates the docker-compose.yml file by defining a named volume called postgres-s-data under the volumes section and then attaches this volume to the PostgreSQL service by specifying it in the service's volumes configuration. This allows the database files created inside the PostgreSQL container to be stored in the Docker-managed volume on the host system, ensuring that the data survives even when the container is deleted and recreated.
+
+After configuring the volume, the instructor rebuilds the project, restarts the containers, and repeats the same test. He again inserts additional student records using the /addStudent endpoint and then stops and recreates the containers. This time, when the /getStudents endpoint is accessed after the restart, the newly added student records are still present. The instructor explains that this confirms the database is now reading its data from the persistent Docker volume rather than from the temporary container storage. The original sample data from data.sql is also reloaded during startup, while the previously inserted records remain intact because they were preserved in the volume.
+
+The video concludes by highlighting the importance of Docker volumes in real-world applications, where preserving database data across container lifecycles is essential. With this final enhancement, the project now demonstrates the complete Docker workflow: containerizing a Spring Boot application with a Dockerfile, orchestrating multiple services using Docker Compose, enabling communication between containers through a shared Docker network, and ensuring persistent database storage using Docker volumes. The instructor wraps up the Docker series by noting that these concepts form the foundation for deploying containerized applications to cloud environments, where Docker is widely used as part of modern application deployment workflows.

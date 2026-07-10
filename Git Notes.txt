@@ -1,0 +1,4034 @@
+Git Notes:
+This transcript begins a new topic entirely — shifting away from microservices to introduce Git, starting with foundational conceptual groundwork on version control before touching Git itself.
+The core problem: managing changes over time
+The instructor opens by defining Git as a distributed version control system, then immediately breaks down the underlying concept of "version control" first, arguing it must be understood before Git itself makes sense. He illustrates the problem using relatable, non-technical examples: when working on any project — a software project, writing a book, or making videos — creators naturally produce multiple versions or updates over time. Using a book-writing analogy, he describes writing chapter by chapter, saving frequently (repeatedly pressing Ctrl+S) to avoid data loss from crashes, and the general need to preserve copies of work as it evolves.
+He identifies two naive early approaches to handling this: either continuously overwriting the same file (risking permanent loss of earlier versions) or manually creating new files/folders for each update. He shares a relatable personal anecdote from his college days, describing the common (if slightly embarrassing) practice of manually duplicating project folders with incrementally absurd names like "quiz_app," "quiz_app_1," "quiz_app_final," "quiz_app_final_final," and eventually "quiz_app_final_final_final_very_final" — inviting viewers to relate if they've done something similar themselves.
+Defining version control
+He explains that the underlying motivation for this behavior is the need to be able to revert to a previous version if something goes wrong — for instance, if new features introduce bugs, developers may want to roll back to an earlier, stable state. This capability — the ability to track, manage, and revert between different versions of a project — is what's formally called version control, and the software/systems that enable it are called version control systems (VCS). He also notes a second major motivating factor beyond reverting changes: enabling multiple people to collaborate on the same project simultaneously, which naive manual folder-duplication approaches handle very poorly.
+Three categories of version control systems
+He then categorizes version control systems into three types, with two covered in this video:
+
+Local Version Control — Where an individual developer/creator manages different versions entirely on their own machine, whether through folder structures or a local database of saved versions. This works for solo work but breaks down when collaboration with others is needed, and it carries the significant risk that if the local machine fails or is lost, all version history is gone.
+Centralized Version Control System (CVCS) — To address collaboration, this model introduces a central, remote repository/server that multiple team members (potentially distributed globally) all connect to. Each contributor pulls the current version from this central system, makes changes locally, and then pushes/"commits" (he explicitly introduces this term as terminology used in Git) those changes back to the central server, making them visible to the rest of the team. The advantage is that everyone stays synchronized with a shared source of truth. However, he highlights a critical vulnerability: since everything lives on a single central server, if that server goes down or is lost, the entire project's version history could be lost — a single point of failure.
+Distributed Version Control System (DVCS) — This is the model Git uses, and the video's ultimate destination. Rather than only storing the current version locally (as a partial safeguard in the CVCS model), a distributed system ensures that every collaborator's local machine holds a complete copy of the entire commit history — not just the latest snapshot, but every version ever committed (version one, two, three, and so on). This means the project's full history is redundantly distributed across every contributor's machine, dramatically reducing the risk of catastrophic data loss and still enabling full collaboration.
+
+Wrapping up: Git as a distributed system
+He ties this back to Git directly: because Git is distributed, every user has a full local copy of the project's history, while optionally also syncing with a remote copy hosted on platforms like GitHub, GitLab, or Bitbucket. He highlights the practical benefit of this design with a relatable scenario — being able to continue working productively on a project during a long flight with no internet access, since the complete project history already exists locally, unlike a purely centralized system that would require constant connectivity.
+The video closes by previewing the next installment, which will dive into the history of Git — how it originated — and begin moving into more technical territory beyond these foundational conceptual explanations.
+
+
+Git History:
+->This transcript covers the historical origins of Git, framing its creation as a direct response to a real-world problem faced by the Linux kernel open-source community, rather than an invention born purely from theoretical design.
+Open source collaboration challenges
+The instructor begins by distinguishing open-source projects from typical company/team projects. In a standard workplace setting, a defined, trusted team collaborates on a project. In open-source projects, however, anyone in the world can potentially contribute — creating a much harder collaboration and trust problem. He illustrates this with a hypothetical example: imagining a fictional open-source operating system ("Telusko OS") where he personally wants to contribute a new feature (like Bluetooth connectivity). While he could easily write and test this feature locally on his own machine, the real challenge lies in getting that contribution incorporated into the broader project so the rest of the world can benefit from it — raising the core question of how large, distributed groups of contributors coordinate changes to a shared codebase.
+Early solutions: patches and archive files
+He explains that in the earliest days, contributions to major projects were handled manually — via archive files or by sending patches (diffs representing proposed changes) directly to project maintainers. This was the case, notably, with the Linux kernel — one of the most famous open-source projects, founded by Linus Torvalds, who maintained strong personal standards and opinions about the project's direction and features. From the Linux kernel's inception around 1991 through 2002, this manual patch/archive-based contribution process was the primary method used.
+The BitKeeper era
+In 2002, the Linux kernel project transitioned to using a proprietary tool called BitKeeper to streamline the contribution and merging process, making it easier for global contributors to submit code without relying entirely on manual patch exchanges. At the time, BitKeeper was available for free use by the Linux community. However, this arrangement eventually broke down when BitKeeper's licensing policy changed and the company began charging for its use — a significant issue for a community accustomed to using it freely, especially since Linux itself was (and remains) distributed to the world at no cost. This shift in BitKeeper's business model prompted the Linux community, under Torvalds' leadership, to seek an alternative solution.
+The birth of Git
+This is the direct context in which Git was created in 2005. The instructor emphasizes an important nuance: Git wasn't born from someone simply deciding in the abstract to build a new version control system — it emerged specifically as a reaction to losing free access to BitKeeper, with deliberate design choices made to differentiate it from BitKeeper's approach. He notes that the specific technical differences between how BitKeeper and Git operate will become clearer once hands-on implementation begins in later videos.
+Why Git stood out
+He briefly highlights several defining characteristics that made Git notable and eventually widely adopted: it is simple to use, fast in performance, supports branching (a concept he defers explaining in detail until more advanced material is covered, though he notes it's an enjoyable feature to learn), and is fully distributed — tying back to the distributed version control concept explained in the previous video, and reinforcing why this architecture became one of Git's most celebrated and widely praised features.
+Looking ahead
+The instructor closes by acknowledging that this video has been largely conceptual/historical build-up, and that the natural next question is how to actually use Git — for real collaboration on projects, whether proprietary/company-based or open-source. He indicates that the upcoming videos will shift into practical, hands-on territory, teaching viewers how to actually work with Git themselves.
+
+
+Git Setup:
+->This transcript is a practical, step-by-step walkthrough of installing Git on a Windows machine and performing the essential initial configuration required before using it.
+Checking for existing Git installation
+The instructor begins by emphasizing that mastering Git effectively requires using the command line rather than GUI tools. He explains that Mac users who have Xcode installed likely already have Git available by default, but Windows users typically need to install it manually. To check whether Git is already present, he opens the command prompt (or PowerShell, noting both work identically for this purpose) and runs git --version. In his demonstration, this returns an error stating that "git" is not recognized as a command, confirming Git isn't yet installed. He notes that the exact error message may look slightly different between Command Prompt and PowerShell, but the outcome is the same either way.
+Downloading and installing Git
+To install Git, he directs viewers to search "git download" or go directly to the official Git website, noting the current version at time of recording is 2.41. The download page detects/prompts for the operating system (Windows, Mac, or Linux each have their own instructions — Mac users can download directly if not already covered by Xcode, while Linux requires setting the path). For Windows, he selects the standard installer (as opposed to the portable version, which he notes is more suitable for those who move between multiple machines) in the 64-bit version matching his system, resulting in a roughly 57–58 MB download.
+He then walks through the installation wizard step by step, highlighting several notable configuration prompts along the way:
+
+Accepting the license agreement and default install location.
+The option to install Git Bash is presented, but he notes the course will use the standard CMD/command line instead, not Git Bash.
+Choosing a default text editor for Git to use — he selects Notepad rather than the default (Vim), explicitly to avoid confusing viewers unfamiliar with Vim's command-based editing style.
+A notable historical/naming detail: Git's default branch was traditionally named "master," but due to problematic associations with "master/slave" terminology, the option to rename the default branch to "main" is now offered during setup. He deliberately selects "Let Git decide" here, planning to configure this as "main" specifically when creating actual projects later, rather than fixing it during installation.
+Selecting to use Git via the standard command line (not Git Bash) for PATH environment integration.
+Leaving default selections for OpenSSH/OpenSSL, the fast-forward merge behavior for git pull, and enabling system caching, while skipping experimental features.
+
+After completing installation, he attempts to verify it by running git --version again in the still-open PowerShell window — but it still shows the "not recognized" error. He clarifies this is expected: after installing Git, the terminal/command prompt session needs to be restarted for the new PATH changes to take effect. After reopening PowerShell and rerunning the command, it correctly returns the installed Git version, confirming successful installation.
+Configuring Git identity
+With Git installed, he explains the next essential step: setting up personal identity configuration, since Git is fundamentally built for collaborative work where multiple people contribute to the same project — meaning every commit needs to be attributable to a specific person. He introduces the git config command for this purpose, and first demonstrates how to view existing configuration values using git config --global --list. Since his machine already has prior configuration set (with email blurred for privacy), he walks through the setup process from scratch for viewers who won't have any values yet.
+The two essential values that must be configured are: username (git config --global user.name "<name>", using "navin" as his example) and email address (git config --global user.email "<email>", again blurred for privacy). He notes this email should ideally match the email associated with any public Git hosting account the person plans to use (like GitHub or GitLab). After setting both values, he re-runs the list command to confirm they were saved correctly, completing the identity setup process.
+Looking ahead
+He closes by reiterating that Git isn't limited to software/coding projects — it can be used to version-control any type of content, including books, poetry, essays, or other creative writing, wherever tracking changes and collaborating with others is valuable. He previews that the next video will cover how to actually create and initialize a first Git project.
+
+
+Git Init:
+->This transcript begins hands-on, practical usage of Git, starting with setting up a working environment and initializing the very first local Git repository.
+Git's language-agnostic nature
+The instructor opens by clarifying an important conceptual point before diving into commands: Git is completely agnostic to programming languages or file content. Whether someone is writing Java, JavaScript, Python, plain English text, or even a book manuscript, Git treats it identically — it doesn't parse, understand, or specially handle any particular programming language. Because of this, he explains that the course won't focus on any specific programming language; instead, examples will use simple, generic files (potentially plain English or pseudocode) so the material remains broadly applicable to anyone, whether they're a developer, a writer, or working on any other kind of versioned content.
+Setting up the working environment
+He opens VS Code as his editor of choice for the course (noting any IDE or even Notepad + a separate command prompt would work equally well), and creates a new folder called FirstProject inside his user directory, which he opens in VS Code as the working folder. He frames this folder conceptually as the working directory — the place where actual project files live, independent of Git itself. He then opens VS Code's integrated terminal (noting it's functionally identical to using an external Command Prompt or PowerShell — just built into the editor for convenience), confirming it defaults to PowerShell, consistent with what was used in the previous installation video.
+Understanding Git's internal structure: working directory, staging area, and commit history
+Before running any commands, he lays out three key conceptual "areas" that are fundamental to how Git operates:
+
+Working Directory — The actual project folder where files are created and edited. Critically, he emphasizes that Git has no automatic awareness of anything happening here by default — creating or editing files in this folder does nothing from Git's perspective until explicitly told otherwise.
+Staging Area — An intermediate space where the user explicitly tells Git which specific files (out of potentially many in the working directory) should actually be tracked and prepared for versioning. He gives an example: if a project has 10 files but the user only wants Git to track 5 of them, the staging area is where that selection/preparation happens.
+Commit History — Where actual "versions" get permanently recorded once committed, allowing the ability to revert to previous states later, as previously discussed conceptually.
+
+He notes that the staging area and commit history together conceptually form the "Git repository" itself, which is distinct from — and often confused with — the working directory. He explicitly flags this distinction as a common point of confusion for beginners: the working directory (your project folder) and the Git repository (Git's internal tracking system) are two separate things, even though they live in the same location on disk.
+He also briefly distinguishes local repositories (existing only on the current machine) from remote repositories (hosted externally via services like GitHub, GitLab, or Bitbucket for sharing/collaboration with others) — noting that at this stage, the focus is on setting up the local repository first.
+Initializing Git and troubleshooting the default branch name
+To begin, he first runs git version as a sanity check, then introduces git status — a command he emphasizes will be used constantly throughout the course. Running it initially returns an error, since no Git repository has been created yet in this folder. He explains that this confirms Git isn't automatically tracking anything just because files exist in a folder.
+To actually create a local Git repository, he runs git init, which successfully creates an empty repository. He points out where this lives on disk: a hidden folder named .git inside the project directory (e.g., C:\Users\navin\FirstProject\.git), explaining that this hidden folder is where all of Git's internal tracking data — the staging area, commit history, etc. — actually resides, separate from the regular project files sitting alongside it.
+Re-running git status now works, but reveals an issue: the repository defaults to a branch named "master" — the exact naming convention he'd mentioned during installation that the team wanted to avoid in favor of the more inclusive term "main." Since installation had left this decision to Git's default behavior, and no commits exist yet anyway, he chooses to fix this by deleting the repository and starting over correctly.
+To remove the existing .git folder, he first attempts the rm -rf .git command in the terminal, but this fails due to insufficient permissions. He works around this by manually navigating to the folder in File Explorer (since hidden folders like .git aren't visible in the terminal's default view), locating the .git folder directly, and deleting it manually via Shift+Delete. Confirming via git status that the repository no longer exists, he then re-initializes it correctly using git init -b main — explicitly specifying "main" as the default branch name via the -b flag (which he notes stands for "branch," a concept to be explained in more depth later in the branching-focused videos). This successfully creates a new empty repository, and running git status again confirms the branch is now correctly named "main" instead of "master" — the naming convention that will be used consistently for the remainder of the course.
+Looking ahead
+With the local repository properly initialized, the video closes by previewing the next step: learning how to actually add files to Git's tracking system (i.e., moving files from the working directory into the staging area), which will be covered in the next video.
+
+
+Git Commit:
+->This transcript covers the essential Git workflow of creating a file, staging it, and making the very first commit — walking through git add, git commit, git status, and git log in detail while explaining the underlying concepts behind each step.
+Verifying the initialized repository
+The instructor starts by re-confirming the current state using git status, which shows the repository is on the main branch with no commits yet, consistent with the setup from the previous video. He notes this command will be used repeatedly throughout the series as the primary way to check what's happening in a Git project at any given moment.
+Creating the first file
+To demonstrate Git's language-agnostic nature (reiterating a point from the earlier video), he deliberately avoids creating a language-specific file (like .java, .c, .css, .cpp) and instead creates a simple plain-text file named FirstCode.txt, containing just the line "Hello World." He emphasizes Git treats this identically to any programming file — there's nothing special about code from Git's perspective.
+Understanding untracked files and the staging area
+Running git status again after creating the file reveals it as an untracked file — Git acknowledges the file exists in the working directory but isn't yet being managed by Git in any way. He explains this is expected: simply creating a file doesn't automatically bring it under Git's tracking; it must be explicitly added.
+To move the file into the staging area, he uses git add FirstCode.txt. After running this, git status now reports the file as a "change to be committed" — specifically identified as a new file — confirming it has successfully entered the staging area, though it still hasn't been formally committed yet. He briefly notes, without demonstrating in depth, that files can be removed from staging using git rm --cached <file> if needed, though that's not the path taken here.
+Checking commit history with git log
+Before committing, he introduces git log as the command used to view a project's entire commit history. Since no commits have been made yet, it correctly shows no history — reinforcing the distinction between a file being in the working directory, the staging area, and the actual commit history, which are three separate states.
+Making the first commit
+He explains the purpose of committing: saving a staged snapshot into the permanent version history. He touches briefly on a common best-practice question — how often one should commit — noting there's no universal rule; it often depends on team/company conventions and workflow standards, though the general guideral principle is to "commit early and commit often." He states this course won't focus on prescribing when to commit, only how to do it mechanically.
+He first attempts a bare git commit command, which fails/aborts because Git requires a commit message and won't proceed with an empty one. He corrects this by using the -m flag to supply a message inline: git commit -m "my first commit". He notes that commit messages should be meaningful and descriptive — potentially referencing features added, bugs fixed, or even ticket/issue numbers in workflows that use issue tracking systems, since well-documented commit history becomes important in team environments. After running this command successfully, Git confirms one file changed with one insertion, and reports the file was created and is now being tracked. Running git status again afterward confirms the working tree is now "clean," with nothing left to commit.
+Understanding checksums and commit integrity
+He then draws attention to a detail he'd intentionally glossed over earlier: the string of characters shown alongside the commit (e.g., fd914d5). He explains this represents Git's integrity mechanism — every commit is assigned a unique checksum, generated via the SHA-1 hashing algorithm, functioning like a "fingerprint" for that exact snapshot of data. Critically, even a tiny change to the committed content will produce an entirely different checksum, which is how Git detects unauthorized or unexpected modifications to committed history. He clarifies that while the terminal only displays the first seven characters by default for readability, the actual checksum is a full 40-character hexadecimal string.
+Reviewing the commit log
+Finally, he runs git log again, now showing the newly created commit. He walks through the displayed information: the commit's full 40-character checksum (confirming its first seven characters match what was shown earlier during the commit confirmation), the author (his name, with email redacted for privacy), the date/timestamp of the commit, and a reference labeled HEAD → main, which he notes will become more meaningful once branching is introduced in later videos. The commit message ("my first commit") is also displayed alongside this metadata. He notes that as more commits are made over time, each will appear in this log with its own unique identifying information.
+The video closes by confirming that the first successful commit has been made, with the next video promising to explore additional Git commands and workflows beyond this initial add/commit cycle.
+
+
+Git Skipping the Staging Area:
+->This transcript builds on the previous first-commit walkthrough by demonstrating what happens when files are modified after being committed, reinforcing the three-stage workflow (working directory → staging area → commit history), and introducing a shortcut for skipping the staging step.
+Modifying a previously committed file
+The instructor starts from the state left off in the last video — one commit already made containing FirstCode.txt with "Hello World." He edits the file by adding an exclamation mark, then runs git status. Initially it incorrectly shows the working tree as clean, which he identifies is because the file wasn't actually saved yet in the editor — reinforcing that Git only detects changes once they're saved to disk. After properly saving, git status correctly reports the file as having "changes not staged for commit."
+This leads him to reiterate the three-stage Git workflow clearly: a file starts in the working directory, must be explicitly moved into the staging area via git add, and only then can it be moved into the commit history via git commit. He emphasizes that every time a file is modified — even one that was previously committed — it reverts back to an unstaged state in the working directory, requiring the add-then-commit process to happen again.
+Demonstrating that staging is required before committing
+To prove this requirement concretely, he deliberately attempts to commit directly without staging first, running git commit -m "this is my second commit" (acknowledging the message isn't a great example, but sufficient for demonstration purposes). This fails, with Git explicitly reporting that changes are not staged for commit — confirming that a file must be staged before it can be committed. He then properly stages the file using git add FirstCode.txt, and successfully commits it with the message "this is my second commit." Running git log afterward confirms two commits now exist, each showing its message, timestamp, and author — he notes this author information becomes particularly valuable in team/collaborative settings, where knowing who made which commit is important.
+Introducing HEAD as a pointer
+He briefly introduces the concept of HEAD, describing it as a pointer that indicates which commit is the "current" or most recent one being referenced, especially relevant when multiple commits exist. He notes this concept will become much more significant once branching is covered in later videos, so he doesn't dive deeply into it here.
+Skipping the staging area with -a
+He then makes one more edit to the file (adding another exclamation mark), reiterating the now-familiar cycle: saving the file moves it into a "modified" state, which he notes VS Code visually indicates via an "M" marker in its Git-integrated interface (highlighting the convenience of using an IDE with built-in Git support), and this modified marker disappears once the file is staged.
+He then poses the question of whether staging can be skipped entirely when committing, and introduces the -a flag as the answer: running git commit -a -m "this is my third commit" allows committing directly from the working directory without a separate git add step. He clarifies that without the -a flag, attempting this would fail since the file would remain untracked/unstaged. After running this command successfully, he confirms via git log that three commits now exist in total, with the newest one reflecting this direct commit-without-staging approach — closing the video having demonstrated both the standard two-step (add then commit) and shortcut one-step (commit -a) methods for getting changes from the working directory into permanent commit history.
+
+
+Does Git keep tracks of the files which are in the staging area?
+
+
+Anchored response to provided documentation sources
+Anchored response to provided documentation sources
+Yes — that's essentially the whole purpose of the staging area. Once you run git add <file>, Git starts tracking that file and keeps a record of exactly what its content looked like at that moment you staged it. This staged snapshot is what will go into the next commit if you run git commit.
+
+A few important details worth clarifying:
+
+What "tracking" means at each stage
+
+Untracked file — Git sees the file exists in your working directory but has zero information about it; it's completely ignored.
+Staged file — Once added via git add, Git records a snapshot of that file's exact current content in the staging area (technically called the "index"). Git now knows about this file and this specific version of it.
+Committed file — Once you run git commit, whatever is in the staging area gets permanently saved into the commit history.
+The key nuance: staging is a snapshot, not a live link
+
+This is the part that trips people up. The staging area doesn't track the file in an ongoing, live way — it tracks a snapshot of the file's content at the time you staged it. So if you:
+
+Edit FirstCode.txt and run git add FirstCode.txt → staged.
+Then edit FirstCode.txt again (e.g., add another line) without re-running git add.
+At this point, git status will actually show the file in both categories simultaneously — as "changes to be committed" (the version you staged) and "changes not staged for commit" (your newest edits that happened after staging). That's because Git is tracking two different snapshots at once: what's in staging, and what's currently in your working directory, and they've diverged.
+
+If you then commit without re-staging, only the version that was actually in the staging area gets committed — your newest edits stay behind as unstaged changes in the working directory, exactly as you saw with the "changes not staged for commit" message in the transcripts.
+
+So yes — Git absolutely keeps track of what's in the staging area, but it's tracking a specific saved snapshot of each file's content, not a continuously live reference to the file on disk.
+
+Then what is the difference between staging and commitiing both are anyways doing the same thing
+
+Fair question — they can look identical on the surface (both involve Git "recording" a snapshot), but they exist at two fundamentally different levels of permanence and purpose. Here's the real distinction:
+
+Staging = a draft/preparation area. Committing = a permanent, saved version.
+
+Think of it like writing an email:
+
+Staging is like attaching files to the email and deciding what will be in this particular send — you can still remove an attachment, add another, or change your mind entirely.
+Committing is like actually clicking Send — it's locked in, timestamped, and becomes a permanent part of the record (the commit history) that you saw with git log.
+Concretely, here's what each one actually does differently:
+
+Staging (git add)	Committing (git commit)
+Where does it live?	A temporary "index" inside .git	Permanently saved in the commit history
+Does it create a version you can go back to?	No	Yes — this is exactly the "version control" concept from the very first video
+Does it get a checksum (SHA-1)?	No	Yes — every commit gets its own unique 40-character fingerprint
+Does it have metadata (author, message, timestamp)?	No	Yes
+Can it be easily undone/changed without a trace?	Yes, trivially (git restore --staged)	Not without Git recording that history was altered
+Is it shared with a remote repo (GitHub etc.)?	No, never	Yes, once you git push
+Why have staging at all, then?
+
+The real value of staging is control over exactly what goes into a commit. Imagine you've been working and you've changed 5 files — but really, only 2 of those changes belong together as one logical commit (say, "fixed login bug"), while the other 3 are a half-finished feature you're not ready to save as a version yet.
+
+Staging lets you say: "Add only these 2 files to what I'm about to commit," while leaving the other 3 changes sitting in your working directory, untouched and uncommitted, ready to be staged and committed separately later (or not at all).
+
+Without a staging area, git commit -a would force you to commit every modified tracked file at once — you'd lose that fine-grained control over grouping related changes into clean, logical commits.
+
+So in short: staging is Git's way of letting you curate what a commit will contain before you actually seal it into permanent history. It's not redundant — it's the checkpoint between "I made some changes" and "I'm confident enough in these specific changes to make them an official version."
+
+Suppose I have made changes to 5 files and if I commit without staging then git will create commit of all the 5 files right?
+
+
+Verified git commit behavior without staging files
+Verified git commit behavior without staging files
+Yes, exactly right — but with one small caveat worth clarifying.
+
+If you use git commit -a -m "message":
+
+This will automatically stage and commit all modified, already-tracked files in one step — so if all 5 files were previously tracked by Git (i.e., they'd been added/committed at least once before), all 5 would get bundled into that single commit together.
+
+The important caveat: -a only works on tracked files
+
+The -a flag does not pick up brand-new, never-before-tracked files. So:
+
+If all 5 files were previously committed and you just modified them → commit -a will grab and commit all 5.
+If any of those 5 are new files that have never been added to Git before (still "untracked") → commit -a will skip them entirely. You'd still need to run git add <newfile> manually for brand-new files, even when using -a.
+This is actually one of the subtle reasons -a is a bit of a shortcut you should use carefully — it's really only shorthand for "stage and commit changes to files Git already knows about," not "stage and commit literally everything in my working directory."
+
+Bare git commit (no -a, no prior git add)
+
+If you skip -a entirely and just run git commit -m "message" without staging anything first, Git will refuse — exactly like you saw in the transcript with "changes not staged for commit." Nothing gets committed at all in that case, regardless of how many files changed.
+
+So to directly answer your question: yes, git commit -a would create one commit containing all 5 files' changes together — as a single combined version — as long as all 5 were already tracked files. If you wanted more control (say, committing only 3 of the 5 as one logical change, and the other 2 separately later), you'd go back to using git add <specific files> followed by a plain git commit, rather than the all-in-one -a shortcut.
+
+
+Git diff:
+->This transcript introduces the git diff command, used to inspect exactly what content has changed in a file before it gets staged or committed — filling an important gap left by git status, which only tells you that a file changed, not what changed within it.
+Setting up the scenario
+The instructor starts by confirming a clean state with git status (nothing to track), then edits FirstCode.txt, adding two new lines: "Hello World" (as a greeting) and a pseudo-code-style line reading "take input from user and add the values." He notes that in VS Code specifically, saved additions to a file are visually highlighted with a green marker in the gutter, making it easy to see at a glance what's changed at the editor level.
+Introducing git diff for unstaged changes
+Running git status again confirms the file has been modified, but he points out a limitation: git status tells you that something changed, not what specifically changed inside the file. To see the actual content differences, he introduces git diff. Running this command displays a detailed comparison between the version currently in the working directory and the version last recorded (in this case, still the older committed version), showing the specific lines that were added — including a subtle technical detail he calls out: even something as minor as pressing Enter (adding a newline character) registers as a change, since it becomes a new line in the file's content.
+Staging changes and re-checking git diff
+He then stages the file using git add FirstCode.txt. Running git diff again afterward now shows no differences — not because the changes disappeared, but because git diff (used bare, without flags) only compares the working directory against the staging area, and since the file's staged snapshot now exactly matches what's in the working directory, there's nothing left to show at that comparison level.
+Using --staged to check staged changes
+To view the differences between what's staged and what's already in the last commit (rather than between working directory and staging), he introduces the --staged flag: git diff --staged. This correctly reveals the pending changes that are sitting in the staging area, waiting to be committed. He summarizes the distinction clearly: plain git diff compares working directory vs. staging area, while git diff --staged compares staging area vs. the last commit.
+Committing with a structured message
+Finally, he commits the staged changes, using this as an opportunity to model a more realistic, professional commit message convention: referencing a "story number" (as might be used in Agile/ticket-tracking workflows) alongside a descriptive message — for example, something like git commit -m "story 3.1: user input" — illustrating how commit messages in real team settings often reference specific tickets or user stories, not just generic descriptions. After committing, he runs git log once more to confirm the new commit appears at the top of the history, with earlier commits (including the third one from the previous video) still visible further down the log.
+
+
+We are using VCS for keeping track of the previous versions
+So how to move to the previous versions?
+Also,like we use docker so that we can share the project with our team members
+and we are using the VCS for the same purpose
+So what is the difference in the use cases of these two?
+
+
+Disentangled Git navigation techniques from Docker's distinct collaborative purpose
+Disentangled Git navigation techniques from Docker's distinct collaborative purpose
+Great pair of questions — let's take them one at a time.
+
+Moving to previous versions in Git
+Git gives you a few different commands depending on what exactly you want to do:
+
+1. Just look at an old version temporarily — git checkout <commit-hash>
+
+git checkout fd914d5
+This moves your working directory to look exactly like it did at that commit. It's like time-traveling to peek at the past. But you end up in a "detached HEAD" state — you're not on a branch anymore, just looking at a snapshot. Good for inspecting old code, not great for continuing work from there.
+
+2. Undo commits and move the branch pointer back — git reset
+
+git reset --hard fd914d5
+This actually moves your branch (e.g., main) back to that commit, discarding the commits that came after it. --hard also wipes out any uncommitted changes in your working directory, so it's destructive — use carefully. (There's also --soft and --mixed, which keep your changes in staging/working directory instead of deleting them, but that's a deeper topic for later.)
+
+3. Undo a commit without rewriting history — git revert
+
+git revert fd914d5
+This is usually the safer, team-friendly option. Instead of deleting history, it creates a new commit that undoes the changes from the specified commit. Your history stays intact and honest — anyone else who pulled your old commits won't have their history broken.
+
+4. Restore just one file to an older version — git checkout <commit-hash> -- filename
+
+git checkout fd914d5 -- FirstCode.txt
+This pulls just that one file back to how it looked at that commit, without touching anything else.
+
+You'll get much more hands-on practice with these once the course gets to branching, since reset vs revert vs checkout behavior interacts closely with branches — but that's the general toolkit.
+
+Git vs. Docker — different problems entirely
+This is a really good distinction to nail down, because they can both feel like "sharing a project with the team," but they're solving completely different layers of the problem.
+
+Git/VCS shares: the source code and its history.
+It answers the question: "What did we write, and how did it change over time?" When a teammate clones your repo, they get every file, every commit, every version — but just the code itself, as text.
+
+Docker shares: the environment the code needs to actually run.
+It answers a completely different question: "What do I need installed and configured for this code to actually work?" Think about everything besides the code that a project depends on — the OS, the exact version of Java or Python, environment variables, installed libraries, database configs, network ports, file system layout, etc.
+
+Here's the classic problem Docker solves that Git can't: you git clone a teammate's project, and it works perfectly on their machine — but on yours it crashes, because you have Java 21 installed and they built it with Java 17, or you're missing a system library, or your database is configured differently. That's the famous "works on my machine" problem. Git has no way to fix this — it only shares the text files.
+
+Docker solves it by packaging the code together with its entire environment — OS, dependencies, configs, everything — into a single container image. When a teammate runs that Docker image, they get the exact same environment you had, regardless of what's actually installed on their own machine.
+
+A useful analogy:
+
+Git is like sharing a recipe — the exact instructions and how they've evolved over time (v1 used butter, v2 switched to olive oil, etc.).
+Docker is like shipping the entire fully-equipped kitchen — same stove, same pans, same ingredients pre-stocked — so that when your teammate follows the recipe, they get identical results no matter what kitchen they normally cook in.
+In practice, they're usually used together, not instead of each other:
+
+Git tracks and shares your source code, Dockerfile, and version history.
+Docker takes that code and packages it (along with its runtime dependencies) into a portable, consistent environment that runs identically everywhere.
+So it's not really "which one should we use" — most real projects use both: Git for versioning and collaborating on the code itself, Docker for making sure that code actually runs the same way for everyone who uses it.
+
+Will these commands take me back in the local(on my own machine) repository or the central repository?
+
+
+Clarified distinction between local and remote repository operations
+Clarified distinction between local and remote repository operations
+Good question — and the answer is: all of those commands only affect your local repository, by default. Nothing touches the central/remote repository (GitHub, GitLab, etc.) unless you explicitly sync with it afterward.
+
+Why this matters
+Remember from the very first conceptual video: Git is a distributed version control system. Every developer's machine has a complete, independent copy of the repository — including the full commit history. The remote repository (on GitHub etc.) is just another copy sitting on a server, not some kind of master authority your local commands automatically reach out to.
+
+So git checkout, git reset, git revert, git log — all of these operate purely on your local .git folder. They don't communicate over the network at all unless you specifically tell Git to.
+
+What actually talks to the remote
+You need a separate, explicit command for that:
+
+git push — sends your local commits up to the remote repository, making your changes visible to others.
+git pull (or git fetch + git merge) — brings changes down from the remote repository into your local one.
+Putting it together — what happens if you "go back" locally
+Let's say you run git reset --hard fd914d5 locally, moving your branch back to an old commit.
+
+On your machine: your local repo now reflects that old state. Your working directory, staging area, and commit history all roll back.
+On the remote: absolutely nothing changes. The remote still has all the commits you just discarded locally, sitting there untouched, until you push.
+If you do then try to git push after a reset like that, you'll usually hit a rejection — because your local branch is now "behind" the remote (from Git's perspective, you're missing commits the remote has), and Git won't let you push over that without forcing it (git push --force), which is generally discouraged in shared/team repos since it rewrites shared history and can wipe out teammates' work.
+
+This is actually one of the reasons git revert tends to be preferred over git reset in team settings — revert creates a new commit undoing old changes, so pushing it is just a normal, safe push. reset rewrites your local history, which creates friction the moment you try to sync that back to a shared remote.
+
+Quick mental model
+Command	Affects local repo?	Affects remote repo?
+git commit	Yes	No
+git checkout / git reset / git revert	Yes	No
+git log, git status, git diff	Read-only, no changes	No
+git push	—	Yes (sends local → remote)
+git pull / git fetch	Yes (brings remote → local)	No
+So the short version: think of your local repo as your own private sandbox where you can move around freely. The remote only changes when you deliberately push or pull.
+
+
+Suppose I have gone to history in my local machine and now I want to put that in central repo how to do that
+
+
+Examined pushing history to remote repo and safer alternatives
+Examined pushing history to remote repo and safer alternatives
+Good follow-up — this is exactly where things get a little tricky, because how you got back to that old history matters a lot for what you do next. Let me walk through the scenarios.
+
+Scenario 1: You used git checkout <commit-hash> (just looking around)
+If you used plain checkout to visit an old commit, you're in a detached HEAD state — you're not actually on the main branch anymore, just floating at that old commit. If you try to push from here, Git will complain because you're not on a proper branch.
+
+To fix this properly, you'd first create a new branch from that point:
+
+git checkout -b old-version-branch
+git push origin old-version-branch
+This pushes that old state as a new branch on the remote — keeping your main branch and its full history intact. This is the safest option if you just want to preserve/share that old state without disrupting anything else.
+
+Scenario 2: You used git reset --hard <commit-hash> (actually rewound your branch)
+Now your local main branch pointer has moved backward — the newer commits are (mostly) gone from your local history. If you try a normal push:
+
+git push origin main
+Git will reject this. From the remote's perspective, your local branch is missing commits it already has, so a normal push isn't allowed — Git assumes you probably made a mistake and refuses to silently delete history that others might depend on.
+
+To force it through anyway:
+
+git push origin main --force
+This overwrites the remote's history to match your local rewound state, permanently deleting those later commits from the shared repo.
+
+Important warning: --force is genuinely risky in a team setting. If any teammate has already pulled those "later" commits you're erasing, their local history now conflicts with the remote, and they can lose work or face painful manual fixes. Only force-push like this if you're absolutely sure no one else has built on top of those commits — or if you've coordinated with your team first.
+
+Scenario 3: You used git revert <commit-hash> (the safe option)
+This is the recommended approach for exactly your situation. Instead of rewinding history, revert creates a brand new commit that undoes the changes from an earlier commit, while keeping all history intact and moving forward.
+
+git revert fd914d5
+git push origin main
+This pushes normally — no force needed, no rejected push, no risk of clobbering a teammate's work — because from the remote's point of view, you've simply added a new commit on top, same as any other regular commit.
+
+Quick summary of which to use
+Your goal	Recommended approach
+Just want to share/preserve an old version without disturbing current history	checkout -b newbranch + push the new branch
+Want to actually erase later commits from history, locally and remotely, and you're confident it's safe	reset --hard + push --force
+Want to undo changes but keep full history intact and avoid force-pushing	revert + normal push
+For most real-world team scenarios — "I want the central repo to reflect an earlier state" — git revert is the safer, more collaborative default. reset --hard + force push is really reserved for cases like fixing your own mistaken commits that haven't been shared with anyone yet.
+
+Scenario 3: You used git revert <commit-hash> (the safe option)
+This is the recommended approach for exactly your situation. Instead of rewinding history, revert creates a brand new commit that undoes the changes from an earlier commit, while keeping all history intact and moving forward.
+
+git revert fd914d5
+git push origin main
+This pushes normally — no force needed, no rejected push, no risk of clobbering a teammate's work — because from the remote's point of view, you've simply added a new commit on top, same as any other regular commit.
+
+What is the meaning of undo here 
+Can you elaborate it a little more
+
+Show more
+
+Clarified how revert creates inverse commits preserving history
+Clarified how revert creates inverse commits preserving history
+Good question — "undo" here is a bit different from what you might picture (like Ctrl+Z), so let's break it down precisely.
+
+What revert actually does
+git revert doesn't delete or erase the old commit. It looks at what that commit changed, calculates the exact opposite of those changes, and applies that opposite as a brand new commit.
+
+Think of it as: "figure out the diff that commit introduced, then apply the inverse diff."
+
+A concrete example
+Let's say your FirstCode.txt file went through this history:
+
+Commit A (original):
+
+Hello World
+Commit B (the one you want to undo) — added a line:
+
+Hello World
+take input from user and add the values
+Now you run:
+
+git revert <commit-B-hash>
+Git looks at commit B's diff — it added the line "take input from user and add the values". To undo that, Git creates a new commit (let's call it Commit C) that removes that exact line:
+
+Hello World
+So after the revert, your file's content is back to matching what it looked like before commit B — but notice the history now looks like this:
+
+Commit A → Commit B → Commit C (revert of B)
+All three commits are still there, permanently, in the log. Nothing was deleted. git log will show you commit B still exists, and commit C right after it, with a message like "Revert 'story 3.1: user input'".
+
+The key distinction: content undo vs. history undo
+This is really the crux of it:
+
+What gets "undone": the content/effect of the change — your file goes back to how it looked.
+What does NOT get undone: the historical record that the change was ever made. Commit B is still sitting right there in git log, forever, along with the new revert commit that cancels it out.
+So it's less like erasing a mistake, and more like writing a correction on top of it — similar to how in accounting you don't tear a page out of the ledger to fix an error; you add a new entry that reverses the wrong one, and both entries stay visible.
+
+Why this matters for pushing
+This is exactly why it plays nicely with git push (no force needed): from the remote's perspective, nothing was deleted or rewritten — you just added one more commit on top of everything that was already there, which is the normal, expected direction history moves in Git. That's the fundamental difference from git reset, which actually moves the branch pointer backward and can make it look like commits never happened at all (from history's perspective) — which is what forces you to --force push and risks breaking things for teammates.
+
+
+
+
+
+
+
+Any other purpose?
+
+
+Examined alternative Git applications beyond version control
+Examined alternative Git applications beyond version control
+Yes, a few more:
+
+Collaboration/merging — letting multiple people work on the same project simultaneously without overwriting each other's work, and intelligently combining (merging) everyone's changes together.
+Branching — letting you work on new features, experiments, or fixes in isolation from the main codebase, without risking breaking what's already working, then merging back in when ready.
+Accountability — since every commit records who made a change and when, it's useful for knowing who's responsible for what in a team setting.
+Safety net for experimentation — since you can always revert/reset back to a known-good state, it lets you try risky changes freely.
+Debugging aid — commands like git log and git diff (and more advanced ones like git bisect) help you pinpoint exactly when and in which commit a bug was introduced by comparing versions over time.
+So it's not just "save + share" — it's really the whole system that enables safe, organized, multi-person software (or content) development over time.
+
+
+
+What if I want to keep a file in local repo but do not want to upload it on the central repo?
+Explain in short
+
+Use a .gitignore file.
+
+Create a file named .gitignore in your project's root folder, and list the file(s)/folder(s) you don't want Git to track at all — for example:
+
+secrets.txt
+config/local-settings.json
+node_modules/
+Any file matching these patterns will be completely ignored by Git — it won't show up in git status, can't be accidentally git add-ed, and will never be committed or pushed. This is the standard way to keep things like passwords, API keys, local config files, or build artifacts out of the shared repo entirely, while still keeping them on your own machine.
+
+Important distinction: .gitignore only works for files Git isn't tracking yet. If a file is already committed and tracked, adding it to .gitignore won't remove it from history — you'd need to first run git rm --cached <file> to untrack it (this removes it from the repo but keeps it on your disk), then add it to .gitignore so it stays untracked going forward.
+
+
+
+
+
+
+
+
+Git Remove Files:
+->This transcript addresses a common practical problem: how to properly remove a file from Git tracking, particularly illustrated through the sensitive scenario of accidentally including a credentials file that shouldn't be pushed to a public/shared repository.
+Setting up the scenario
+The instructor creates a demonstration scenario involving multiple files. First, he creates creds.txt, containing sample username/password credentials (username: nvn02, password: rdy03) — representing the kind of file someone might create purely for personal local reference, with no intention of ever sharing it publicly. He also creates a Readme.md file (introducing the concept of Markdown as a lightweight formatting syntax commonly used to create nicely-formatted project documentation, noting this is a standard, important file in most real-world projects), adding some basic content like project name, author, and company info. He also modifies the existing FirstCode.txt file, adding a placeholder comment about submitting data to a database, to simulate ordinary legitimate code changes happening alongside the accidental credentials file.
+Staging and committing multiple files
+Running git status at this point shows one modified file and two new untracked files. He points out that Git itself even suggests using git add or git commit -a in its status message. Rather than adding each file individually one by one, he demonstrates a shortcut: git add . — using a single period to stage all changed and untracked files in the current directory at once, rather than typing out each filename separately. After staging everything, he commits with a message referencing "readme and story 3.2," bundling all three file changes into one commit. Running git status afterward confirms a clean working tree — everything, including the sensitive credentials file, is now fully tracked and committed into the Git history.
+The problem: realizing a sensitive file shouldn't be there
+He then poses the realistic scenario: after committing, you're about to push this project to a public repository like GitHub — but you suddenly realize the credentials file is now sitting in your commit history, exposing your username and password to anyone who can view the repository.
+The wrong way to fix it
+He first demonstrates the naive (incorrect) approach: simply right-clicking the file and deleting it directly from the file system / working directory. Running git status afterward reveals the problem with this approach — Git shows the file as "deleted" in the working directory, but this deletion itself is just another uncommitted change; the file (and its sensitive contents) still fully exists in the prior commit's history. Simply deleting the file from disk doesn't remove it from Git's tracked history at all.
+The correct way: git rm --cached
+He clarifies the proper sequence: rather than deleting the file directly from the working directory first, you need to first tell Git to stop tracking it, then delete it. The correct command is:
+git rm --cached creds.txt
+The --cached flag is critical here — it removes the file from Git's tracking/staging (making it untracked again) without deleting the actual physical file from the working directory. After running this, git status confirms the file is now back to "untracked" status. At this point, since the file is no longer tracked by Git, he can safely delete it from the working directory as well (via normal file deletion), and running git status again shows a clean state — the removal itself now appears as a "change to be committed." He finalizes this by committing the removal with a descriptive message like "remove the creds file."
+Key takeaway
+The instructor emphasizes that this sequence — git rm --cached followed by an actual file deletion and a new commit — is the correct way to safeguard against accidentally exposing sensitive files that were mistakenly committed, ensuring the file is properly removed from Git's tracking (and future commits) rather than just disappearing from the visible working directory while still lurking in the repository's history.
+
+
+GitHub Repository:
+->This transcript introduces remote repositories as the solution to team collaboration, walking through creating a GitHub account, exploring an existing public repository (Linux kernel), creating a brand new personal repository, setting up SSH authentication, and finally pushing a local project to GitHub for the very first time.
+The need for remote repositories
+The instructor reconnects this topic to Git's distributed nature — each developer has a full local commit history on their own machine, but this doesn't solve the problem of team collaboration. If multiple people are working on different features of the same project, there needs to be a shared, accessible location where everyone can push and pull changes. This shared location is called a remote repository — which can be hosted privately (for company-internal work) or publicly (accessible to anyone).
+Overview of remote repository providers
+He names the three most well-known remote repository hosting options: GitHub (the most popular, especially among the general public/individual developers, and often expected by employers as a personal portfolio — "give me a GitHub profile" is a common interview request), GitLab (frequently used by companies wanting private, paid features), and Bitbucket (provided by Atlassian, a well-known company offering various developer tools, also used by some organizations). He notes all three offer both public and private repository options, but chooses to focus the course on GitHub specifically, while acknowledging the concepts transfer to the others.
+Exploring GitHub with the Linux kernel example
+Before creating anything himself, he demonstrates how to browse GitHub using the real, massive Linux kernel repository as an example — noting you don't need a GitHub account just to browse public repos. He points out various useful UI elements: the language breakdown (98.4% C, with some Shell script, Python, and Makefile), the contributor count (14,000+), the live viewer count (8,000+ people viewing at time of recording), the ability to star a repository (to show appreciation/bookmark projects, and accumulate stars as a project maintainer), and forks (48,000+ for Linux — he defers a full explanation of forking to a later video). He shows the "Code" button offering both a ZIP download option and clone URLs (HTTPS and SSH), briefly starting a git clone of the entire Linux repo to demonstrate the command, but cancels it partway through due to its massive size, having only intended to show how the command works.
+Creating a personal GitHub account and repository
+After logging into his personal GitHub account (email hidden for privacy) and briefly touring his existing repositories (built up from previous teaching content), he demonstrates creating a brand-new repository via the "+" button → "New repository." He names it git-course, adds a short description ("git-course demo"), and deliberately keeps it public so viewers can find and reference it later. He skips adding a README file and license at this stage (noting these could be added, and that README files are important for documenting a project's purpose/usage/contribution guidelines, but chooses to add these manually later instead). After creation, GitHub presents the empty repository along with setup instructions, including the repository's unique clone URL — available in both HTTPS and SSH formats (he flags that the course will specifically use SSH, promising to explain the advantages shortly).
+Setting up the local project folder
+Switching to the terminal, he creates a new local folder named git-course (matching the remote repo's name) and confirms it's empty. He then creates a README file directly via the command line using echo "git-course demo" > README.md, explaining the .md extension stands for Markdown — the same lightweight formatting syntax mentioned in the previous video — used to make README files display nicely. He verifies the file's contents using cat README.md.
+Initializing the local Git repository
+He runs git init to create a local .git repository inside this folder (confirming its existence, though hidden, via ls -a), reiterating the by-now-familiar workflow: check status (file appears untracked), stage it with git add README.md, confirm it's staged via git status, then commit with git commit -m "first commit". He emphasizes this commit only exists locally at this point — nothing has touched GitHub yet.
+Creating the main branch
+Since Git still defaults to creating a "master" branch on git init (unless explicitly overridden, as shown in an earlier video), he explicitly creates and switches to a branch named main using git branch main, aligning with the naming convention GitHub itself now promotes and the standard the course has committed to using throughout.
+Setting up SSH authentication
+This is the most technically detailed portion of the video. He explains the core problem: to connect a local repository to a remote one and push code, GitHub needs to verify who is making the request — otherwise, anyone could push to anyone's repository. Two authentication options are available on GitHub: HTTPS (which requires manually logging in every time you interact with the remote) and SSH (which, after a one-time setup, automatically authenticates the machine without repeated logins). He chooses SSH for its convenience, since it avoids needing to log in repeatedly.
+To set this up, he runs ssh-keygen -o in the terminal — explicitly noting this only needs to be done once per machine, not for every project. This command generates a public/private key pair used to securely establish trust between his local machine and GitHub's servers. During the process, he accepts the default file location (declining to specify a custom path), overwrites an existing key from a prior setup (confirming with "yes"), and declines to set a passphrase (leaving it blank for simplicity).
+He then navigates to the hidden .ssh folder (via cd .ssh and ls -a) to locate the generated key files, and displays the public key's contents using cat id_rsa.pub (or similarly named .pub file) — emphasizing that only the public key should ever be shared, never the private key. He copies this public key value, then navigates to GitHub's account Settings → SSH and GPG keys section, clicks "New SSH key," gives it a descriptive title ("git-course 1," distinguishing it from a prior key he'd already added), pastes in the public key, and saves it. He clarifies that this "connection" isn't a persistent live connection — rather, every time a push/pull happens in the future, GitHub will verify the request against this registered public key to confirm it's genuinely coming from his authorized machine.
+Linking the local repository to the remote and pushing
+Back in the terminal, within the git-course project folder, he uses the SSH-based command GitHub provides on the empty repository's setup page. First, he runs a git remote add origin <ssh-url> command, explaining this maps/links his local repository to the specific remote GitHub repository, naming this remote connection "origin" (a name he notes is significant and commonly used by convention, though the mapping mechanism is what actually matters).
+Finally, he runs the push command: git push -u origin main — explaining that push sends local commits up to the remote repository, -u sets up "upstream" tracking between his local main branch and the remote's main branch (so future pushes/pulls default to this connection automatically), and explicitly specifying main as the target branch. He flags an important gotcha for viewers: since older tutorials/documentation online often still reference the legacy master branch name, people may get confused when instructions don't match the main convention being used throughout this course.
+After confirming the SSH key verification succeeds automatically (no manual login prompt needed, validating the earlier SSH setup), the push completes successfully, with Git reporting details like objects counted and the upstream branch being set. He verifies success by refreshing the GitHub repository page in the browser, confirming the README.md file — created locally moments earlier — now appears live on GitHub, with its content matching what was written locally.
+Wrap-up
+He closes by acknowledging that this full sequence (init, add, commit, branch, SSH setup, remote linking, and push) represents the standard steps that will be followed for future projects going forward. He previews that the next video will address a natural follow-up question: how to continue adding new work/commits to a project that's already been pushed to GitHub.
+
+
+Adding Files to Remote Repository:
+->This transcript demonstrates the ongoing, everyday workflow of adding new work to an already-established GitHub-connected project — moving beyond the one-time initial push covered in the previous video, and showing how to make subsequent commits and pushes using VS Code's integrated environment.
+Switching to VS Code for ongoing work
+The instructor explains that while the initial setup (SSH keys, remote linking, first push) was done via raw terminal commands, ongoing project work would realistically be done through an IDE — using VS Code here as the example, though he notes this applies equally to any editor (or even non-coding use cases like book writing or video scripting). He confirms his current terminal location using pwd (present working directory), confirming he's inside the git-course folder from the previous video, then opens that exact folder in VS Code via File → Open Folder.
+Creating a new file
+Inside VS Code, alongside the existing README.md, he creates a new file called UserService.txt — again deliberately using a generic .txt extension rather than any specific programming language extension, reinforcing that these concepts apply universally regardless of language. He adds a single placeholder line, "Get the user data," representing a stand-in for actual application code (e.g., a user service that accepts and processes user data). After saving, he emphasizes that at this point, the file exists only in the working directory — it isn't yet tracked by Git locally, nor does it exist on GitHub at all.
+Repeating the stage → commit → push cycle
+Using VS Code's integrated terminal (opened via New Terminal), he walks through the now-familiar workflow:
+
+git status — confirms the repository is recognized and shows UserService.txt as untracked.
+git add UserService.txt — stages the file, which he verifies again via git status, now showing it as staged.
+git commit -m "user service created" — commits the staged file locally, with the commit message describing the change. He notes as an aside that following along hands-on while watching is valuable for actually absorbing the workflow.
+git push origin main — pushes the new local commit up to the remote GitHub repository, explicitly reiterating that "origin" refers to the remote URL configured in the previous video, and "main" specifies the target branch.
+
+After the push completes, he verifies success by refreshing the GitHub repository page in the browser, confirming UserService.txt now appears in the remote repo with its correct content ("get the user data") — proving the new file successfully made it from local working directory all the way to the shared remote repository.
+Exploring commit history on GitHub
+With two files and two commits now in the repository (the original README commit and this new UserService commit), he demonstrates a useful feature of GitHub's web interface: browsing through the project's commit history visually. Clicking into the commits view, he shows how each individual commit can be inspected — the first commit shows only README.md being added (since UserService.txt didn't exist yet at that point), while the second commit shows the addition of UserService.txt. He demonstrates that clicking on a specific commit reveals exactly what changes were introduced in that snapshot — highlighting this as a practical, visual way to navigate a project's history, see what changed and when, and (implicitly) understand how one could reference or "go back" to any previous version by inspecting these historical commits directly through GitHub's UI, complementing the local git log/git diff commands covered earlier in the series.
+The video closes having demonstrated the complete, repeatable cycle for continuing to add and push new work to an already-established remote repository: create/edit files → git add → git commit → git push.
+
+
+Git tag:
+->This transcript covers two related topics: understanding the origin remote naming convention in the git push command, and introducing Git tags as a way to mark and version specific commits — including how tags are separate from regular commits and must be pushed independently.
+Revisiting git remote and understanding "origin"
+Before introducing tags, the instructor circles back to something used repeatedly without full explanation: the word "origin" in commands like git push origin main. He breaks down the four components of that command: git (the tool), push (the action, sending data from local to remote), origin (the name referring to the remote repository connection), and the branch name (main, or potentially others).
+He explains that "origin" isn't a mandatory or magic keyword — it's simply the conventional default name given to a remote repository connection when only one remote exists. He demonstrates this using git remote -v, which lists the configured remote(s) along with their URLs for both fetch (pulling from server to client) and push (client to server) operations — in this case, both point to the same single repository URL since only one remote has been configured. He notes that "origin" can be renamed, and that it's entirely possible to configure and work with multiple remote repositories simultaneously, pushing/pulling to different ones as needed by referencing their respective configured names instead of "origin."
+Introducing the concept of tags
+He transitions to tags by pointing to a familiar, relatable example: software version numbers. Using VS Code itself as an example, he navigates to the "About" section (noting this is found under Help on Windows, but under the application name/About menu on Mac), showing that it displays a version number alongside other details like a commit hash, and version numbers for underlying components like Electron, Chromium, and Node.js — flagging that the commit-hash detail will be explained further in an upcoming video, but is worth noticing here as a preview.
+He explains that this kind of version number is essentially what a Git tag represents: a way to mark a specific point in a project's commit history as a meaningful release milestone. The idea is that after making some number of commits and reaching a stable, releasable state, a developer can attach a tag (like a version number) to that specific commit, allowing that point to be easily identified and referenced later, separate from ongoing subsequent development.
+Checking and creating tags
+He introduces git tag (run alone) as the command to list all tags in the current project — initially empty, since none have been created yet. To create the first tag, he explains there are two types: lightweight tags (simple pointers, with no extra metadata) and annotated tags (which store additional information like the tagger's identity, a timestamp, and a message — recommended when releasing something meaningful to users, since it retains more context about who created the release and why).
+He creates an annotated tag using the -a flag, specifying a version name (v1.0, following the common convention of prefixing versions with "v") along with a required message via -m "first release". He notes that if you don't supply a message inline, Git will prompt you to enter one via a text editor instead. After creating it, git tag confirms v1.0 now exists. To inspect a tag's full details, he uses git show v1.0, which reveals metadata such as the tagger's name and email (redacted for privacy), the associated commit, and other information — echoing the concept of the tagger essentially "signing off" on that particular release point.
+Understanding that tags are local-only until explicitly pushed
+He emphasizes a critical, easy-to-miss point: like commits, tags created locally exist only on the local machine until explicitly pushed to the remote repository — and unlike regular commits, a simple git push does not automatically include tags.
+To demonstrate, he first makes an additional code change to UserService.txt (adding a line about "processing user data"), then walks through the familiar git add → git status → git commit -m "processing user data" cycle to commit this change locally. He confirms this commit hasn't yet reached GitHub by checking the remote repository in the browser (noting it still only shows the older version, from "yesterday's" recording session). He pushes this new commit normally via git push origin main, and after refreshing GitHub, confirms the new content is now visible remotely — but critically, he also points out that the GitHub repository page still shows zero tags, even though a tag (v1.0) was created locally, illustrating that pushing commits and pushing tags are two entirely separate actions.
+Creating a second tag and pushing tags explicitly
+To reinforce the versioning workflow, he creates a second annotated tag reflecting this new commit — v1.1, with a message referencing the specific date of release ("27th June release") — drawing a parallel to how many real companies follow periodic release cadences (e.g., every month or six months), joking that in this demo he's essentially doing a "daily release" cycle. Running git tag again confirms both v1.0 and v1.1 now exist locally, while the GitHub repository remains at zero tags, reinforcing the point that tags must be pushed separately and explicitly — regular git push will not carry them along automatically.
+To actually publish a tag remotely, he uses git push origin v1.0 (specifying the exact tag name being pushed, similar to specifying a branch name), successfully sending that first tag to GitHub — confirmed by refreshing the repository page and seeing "1 tag" now listed. Clicking into this tag on GitHub's UI, he shows that it represents a specific historical snapshot of the code (from several minutes prior), and that GitHub even offers a way to download the source code exactly as it existed at that tagged point — demonstrating a real, practical use case: tags let you retrieve/reference an exact historical release version of the project independent of whatever the latest commit currently looks like.
+He then similarly pushes the second tag (git push origin v1.1), and after refreshing GitHub again, confirms both tags now appear in the repository's tag list — each corresponding to a different snapshot in time (five minutes ago for v1.0, one minute ago for v1.1), with their respective release messages ("first release" and "27th June release") visible.
+The video closes having demonstrated the complete tag workflow: creating annotated tags locally with git tag -a <name> -m "<message>", inspecting tag details with git show, and — critically — explicitly pushing individual tags to the remote using git push origin <tagname>, since tags do not travel along automatically with regular commit pushes.
+
+Git Clone a Project:
+->This transcript demonstrates cloning and exploring a real, large-scale open-source project — Microsoft's VS Code repository — to practice working with someone else's codebase, inspecting its history and tags, and discovering the permission boundaries that prevent unauthorized pushes to projects you don't own or aren't a contributor on.
+Finding and exploring the VS Code repository
+The instructor searches GitHub for "VS code," landing on Microsoft's official VS Code source repository — noting its large star count as an indicator of popularity. He connects this back to something briefly shown in a previous video: the version number displayed in VS Code's own "About" section (1.79.0) can actually be cross-referenced against this repository's real tag history. He explores the repo's README (which projects commonly include, as mentioned before), its commit history, and specifically its tags section, noting the tag corresponding to his currently installed version (1.79.0) and observing that each tag links to a large number of associated commits.
+Cloning the repository locally
+Rather than downloading a ZIP, he retrieves the repository's clone URL, opting to use HTTPS instead of SSH this time — reasoning that since he only intends to view the code and doesn't plan to push changes, HTTPS is sufficient (SSH being more necessary for authenticated write access). Using a standalone terminal (rather than VS Code's built-in one for this initial clone step), he runs git clone <url> from his home folder, which begins downloading the entire VS Code source tree — a large project. While waiting, he browses the repo's language breakdown (TypeScript-dominant, with some JavaScript, Rust, CSS, HTML, and other languages), notes the sizable contributor count (1,800+), and glances at the repository's numerous existing branches, highlighting main as the most important one.
+Opening and inspecting the cloned project
+Once the clone finishes, he opens the downloaded folder in VS Code itself — humorously noting the "inception" quality of viewing VS Code's own source code from within a running instance of VS Code. He confirms the README content matches what was seen on GitHub, validating the clone was successful.
+Exploring commit history and tags locally
+Using VS Code's integrated terminal, he runs several now-familiar commands against this newly cloned repository to explore its history:
+
+git log — displays the full, extensive commit history, including each commit's author, email, and timestamp. He notes that pressing q exits this paginated log view.
+git tag — lists every tag in the project's history, starting from very early versions (e.g., 0.10.1) through to the most recent ones he can find (around 1.79.x), representing VS Code's full public release history.
+git show 1.79.0 — inspects the specific tag matching his installed version, revealing the exact commit, author, and date associated with that particular release — satisfying his earlier curiosity about linking his installed software version back to its precise source commit.
+git log --pretty=oneline — introduces a cleaner, condensed log format showing just the commit hash and message per line, rather than the full multi-line detail. He highlights this as a genuinely useful technique for learning: by reading how experienced open-source contributors write their commit messages (including conventions like referencing issue/upgrade numbers), newer developers can pick up good commit-message habits by example.
+
+Attempting to make a change and understanding permissions
+To explore what happens when trying to contribute changes, he navigates into the project's source files (into a cli.ts file under the VS Code source tree) and makes a small, arbitrary text edit as an experiment. Following the standard workflow, he checks git status (confirming the file shows as modified), stages it with git add (using the full relative path shown in the status output), and commits locally with git commit -m "major update" — successfully creating a local commit.
+However, when attempting to push this change to the real Microsoft repository via git push origin main, he hits an authentication prompt (since HTTPS requires login credentials, unlike the SSH setup from earlier videos). After successfully authenticating with his GitHub account, the push is explicitly rejected — Git returns a permission-denied error, since his personal GitHub account isn't an authorized contributor with write access to Microsoft's official VS Code repository. He further demonstrates that even attempting to create a new branch directly on the repository is similarly blocked, reinforcing that meaningful write access (whether pushing directly or creating branches) requires being an established, permitted contributor to a given repository — you can't simply clone any public project and start pushing changes to it.
+Closing thoughts
+He wraps up by noting that legitimately contributing to someone else's project (like forking it, making changes, and submitting them back through proper channels) is a topic that will presumably be addressed later, though he doesn't go into detail here. He summarizes that this video's purpose was to demonstrate the practical experience of downloading and exploring a real, large-scale open-source codebase — its history, tags, and structure — and to illustrate firsthand why direct push access is restricted to authorized contributors. He previews that upcoming videos will dive into branches, which he notes will be an enjoyable topic to explore next.
+
+
+Git Branch Create:
+->This transcript introduces Git branching — described as one of Git's standout features — explaining the conceptual purpose of branches and walking through creating, switching between, and working on a new branch for the first time.
+Setting the stage
+The instructor returns to the git-course project (having briefly explored the VS Code source repository in the previous video, but noting that project isn't usable for pushing changes due to lack of contributor access). He reopens the familiar two-file project (README.md and UserService.txt) and, as a standard first step, checks git status to confirm a clean working state before proceeding.
+Understanding branches conceptually
+He points out that on GitHub, the repository currently shows just one branch — the main branch — and explains that by default, all work pushed to a repository goes into this single branch, whose name may be main or master depending on the Git version/configuration used (reiterating there's no strict rule about naming, though main has become the common modern convention).
+He then motivates why branching matters using a relatable scenario: imagine you have a working, stable project, but you want to try something experimental — say, adding a new "avatar for user" feature to UserService. This experimental work might span multiple files and might not even end up working. If this exploratory work were made directly on the main branch and pushed, and it turned out broken or unfinished, it would be difficult to cleanly separate "the stable, working release" from "the messy experiment," especially if bugs are later discovered in the stable version needing urgent fixes. While you technically could navigate back through commit history to recover old states, he presents a cleaner solution: doing exploratory or feature work on a separate branch entirely, which leaves the main branch completely untouched and unaffected until the new work is ready to be merged in.
+Creating a branch via GitHub's UI (briefly)
+He briefly shows that a new branch can be created directly through GitHub's web interface — via a branch dropdown offering a "create new branch" option — naming one feature-one as an example. However, he notes the preferred, more practical method is doing this from the command line.
+Creating and switching branches via the command line
+He explains there are two commands available for this: the older, widely-known git checkout, and the newer git switch (introduced in Git version 2.23), noting he personally finds switch more intuitive since its name directly reflects its purpose — avoiding confusion with other similarly-named commands like pull, fetch, or checkout that already have overlapping mental associations. Despite this preference, he chooses to teach using checkout since it remains the more commonly used and widely recognized command among existing Git users.
+He first attempts git checkout feature-one on a branch that doesn't exist yet, correctly producing an error ("did not match any files known to Git") — demonstrating that switching to a nonexistent branch fails as expected. To actually create the branch, he adds the -b flag (or equivalently --branch): git checkout -b feature-one. This both creates the new branch and immediately switches to it, confirmed by Git's message "switched to a new branch feature-one."
+To verify how many branches currently exist, he runs git branch, which lists both main and feature-one — with the currently active branch marked by an asterisk (*) and highlighted in green, serving as a visual pointer indicating which branch is presently checked out.
+Demonstrating isolated changes on the new branch
+To show branch isolation in action, he edits UserService.txt while on the feature-one branch, adding a new line ("create an avatar for a user") representing the experimental feature. Following the standard workflow — after initially forgetting to save the file (causing a moment of confusion when git status didn't immediately reflect the change) — he saves properly, confirms the modification via git status, stages it with git add, and commits it with the message "experimenting with user avatar" via git commit -m.
+He emphasizes the key insight this demonstrates: this commit exists only within the feature-one branch. The main branch has no knowledge of it whatsoever — it's as if, conceptually, main "froze" at the last commit that existed before the branch was created, while feature-one diverged forward from that same point with its own additional, separate commit history. Running git log while on feature-one confirms this new commit appears at the top of that branch's specific history.
+Demonstrating live branch switching
+To make this isolation tangible, he switches back to the main branch using git switch main (also noting git checkout main would work identically), and shows that the new avatar-related line has completely disappeared from UserService.txt — because main genuinely doesn't contain that change. Switching back to feature-one again immediately restores the line, visually demonstrating that Git is actually swapping the real file contents in the working directory based on which branch is currently checked out — not just tracking some abstract history, but genuinely changing what files look like on disk to match the selected branch's state. He notes this effect scales to entire sets of files — if a feature branch had many additional or modified files, all of them would appear/disappear together when switching branches accordingly.
+Setting up the open question for next time
+He closes by acknowledging that while creating and isolating work on a separate branch solves the problem of protecting the stable main branch from risky experimental work, this naturally raises the next question: once the experimental feature is actually finished and deemed good, how do you bring those changes from feature-one back into main? He explicitly defers answering this — the process of combining/reconciling two branches — to the upcoming videos, setting up the next topic: merging branches.
+
+
+Git delete branch:
+->This video focuses on essential Git branch management operations, including creating branches, switching between branches, listing available branches, and deleting branches. The instructor begins by explaining how to create an additional branch using the modern Git command `git switch`. To create a new branch, the command `git switch -c <branch-name>` is used, where the `-c` option (or its long form `--create`) tells Git to create a new branch and immediately switch to it. As an example, the instructor creates a branch named `feature2`. It is also mentioned that users who prefer the older syntax can achieve the same result using `git checkout -b <branch-name>`. Both commands create a new branch and move the user to it, although `git switch` is the newer, more focused command recommended for branch switching.
+
+After creating the new branch, the instructor explains how to verify the existing branches in the repository. Running `git branch` displays only the local branches present on the developer's machine. Since two feature branches (`feature1` and `feature2`) and the default `main` branch have been created locally, all of them appear in the output. The currently active branch is indicated with an asterisk (`*`). Another useful command, `git branch --all`, is introduced to display both local and remote branches. The instructor points out that although there are three local branches, only the `main` branch appears under the remote branches because the feature branches have not yet been pushed to GitHub. This distinction helps developers understand the difference between branches that exist only in the local repository and those that have been uploaded to the remote repository.
+
+The video then demonstrates a convenient shortcut for switching back to the previously checked-out branch. Instead of specifying the branch name manually, Git allows users to execute `git switch -`. The hyphen (`-`) acts as a shortcut representing the last active branch. For example, after switching from `feature1` to `feature2`, running `git switch -` immediately returns the user to `feature1`. This shortcut is particularly useful when developers frequently alternate between two branches while working on different features or reviewing code, as it saves time and reduces the need to remember or type branch names.
+
+Finally, the instructor explains how to delete a branch that is no longer needed. Branch deletion is performed using the command `git branch -d <branch-name>`, where the `-d` option stands for "delete." The longer form `git branch --delete <branch-name>` can also be used, although both commands perform the same operation. In the demonstration, the `feature2` branch is deleted because it is no longer required. After the deletion, running `git branch` again confirms that only the `main` and `feature1` branches remain in the local repository. This demonstrates how developers can keep their repositories organized by removing completed or unnecessary branches. The video concludes by stating that the next lesson will explain how to push the locally created `feature1` branch to the remote GitHub repository so that it becomes available to other collaborators.
+
+
+Git branch push to remote repo:
+->This video explains how to push a local Git branch to a remote GitHub repository and demonstrates how branches maintain their own independent set of files. The instructor begins by pointing out that although a branch named `feature1` exists in the local Git repository, it is not yet visible on GitHub because it has not been pushed to the remote repository. Refreshing the GitHub page confirms that only the `main` branch currently exists on the remote repository.
+
+Before pushing the branch, the instructor makes a new change in the `feature1` branch to better demonstrate the process. First, they verify that they are currently working on the `feature1` branch. A new file named `adminService.txt` is then created to represent a new feature being developed. The file contains a simple description of an admin service, such as functionality for adding and removing users and changing user roles. Although only a single line is written in the demonstration, the instructor explains that, in a real-world project, this file would likely contain many lines of implementation code. This modification represents new work that belongs exclusively to the `feature1` branch.
+
+After creating the file, the instructor checks the repository status using `git status`. Git reports that `adminService.txt` is an untracked file, meaning it has not yet been added to version control. To include it in the next commit, the file is staged using `git add`. Once staged, the changes are committed with an appropriate commit message such as "adding admin service." Running `git status` again confirms that the working directory is clean and all changes have been successfully committed.
+
+The instructor then demonstrates one of the most important advantages of Git branches—the isolation of work. While currently on the `feature1` branch, the project contains three files, including the newly created `adminService.txt`. However, after switching back to the `main` branch using `git switch main`, the newly created file immediately disappears from the project directory. This happens because the `main` branch has no knowledge of the changes made in `feature1`. Visual Studio Code also reflects this by showing that the file is no longer part of the current branch. When the instructor switches back to `feature1`, the `adminService.txt` file reappears instantly. This demonstrates that each Git branch maintains its own snapshot of the project, allowing developers to work on new features without affecting the stable code in other branches.
+
+Once the changes have been committed, the instructor explains how to upload the local branch to GitHub. Instead of pushing the `main` branch, the command `git push origin feature1` is used. Here, `origin` refers to the remote GitHub repository, while `feature1` specifies the local branch that should be uploaded. Git successfully pushes the branch to GitHub and reports that a new branch named `feature1` has been created on the remote repository.
+
+To verify the upload, the instructor returns to the GitHub repository. Initially, the repository page still shows only one branch, but GitHub displays a notification indicating that the `feature1` branch was recently pushed. After refreshing the page, the repository now displays two branches: `main` and `feature1`. Switching to the `feature1` branch on GitHub reveals the additional `adminService.txt` file, whereas the `main` branch continues to contain only the original files. This confirms that the new feature branch has been successfully uploaded and that each branch preserves its own version of the project.
+
+The video concludes by emphasizing the usefulness of Git branches for parallel development. Developers can safely create new features, experiment with changes, and commit their work without modifying the main branch until the feature is complete. Finally, the instructor introduces the topic of the next lesson, which will explain the internal working of Git branches and clarify whether creating a new branch actually duplicates the entire project or uses a more efficient mechanism.
+
+
+Git Branch How it works:
+->This video explains the internal working of Git branches and how Git stores commits without copying the entire project. The instructor begins by explaining that after initializing a Git repository using `git init`, Git creates a hidden `.git` directory inside the project. This folder contains all the version history, commit objects, branch information, and metadata that Git uses to manage the repository. By default, Git creates a primary branch (historically named `master`, but commonly `main` in modern repositories), and all commits are initially made on this branch.
+
+The instructor then explains what happens when a commit is created. Every time a developer commits changes, Git creates a **snapshot** of the project. Contrary to a common misconception, Git does not make a complete copy of every file for each commit. Instead, it efficiently stores only the files that have changed while reusing data from previous commits for unchanged files. Each commit is assigned a unique identifier called a **commit hash** (also known as a checksum), which is a long hexadecimal value that uniquely identifies that commit. Along with the snapshot and commit hash, every commit stores metadata such as the commit message, author information, timestamp, and references to its parent commit(s).
+
+Next, the instructor introduces two important Git pointers: **HEAD** and the **branch pointer**. The `HEAD` pointer always indicates the currently checked-out branch, while the branch pointer (such as `main` or `feature1`) points to the latest commit in that branch. This can be observed by running the `git log` command. For example, if the user is currently on the `feature1` branch, `git log` displays `HEAD -> feature1`, indicating that the `HEAD` pointer is attached to the `feature1` branch. After switching to the `main` branch using `git switch main`, running `git log` again shows `HEAD -> main`, confirming that `HEAD` now points to the `main` branch.
+
+The video further explains how Git handles subsequent commits. Suppose the repository already contains one commit on the `main` branch. When another commit is made on the same branch, Git creates a new snapshot containing the latest changes and links it to the previous commit using a **parent reference**. Every new commit knows which commit came immediately before it. After creating the new commit, the `main` branch pointer automatically moves forward to the latest commit, and since `HEAD` is attached to `main`, it also points to the new commit. This creates a chronological chain of commits, allowing developers to move backward or inspect previous versions of the project whenever needed.
+
+The instructor then explains what actually happens when a new branch is created. Creating a branch does **not** duplicate the entire project or copy all the files into a new location. Instead, Git simply creates another branch pointer that initially points to the exact same commit as the current branch. For example, if a new branch named `feature1` is created while `main` points to the latest commit, both `main` and `feature1` initially reference the same commit. At this stage, both branches have identical project contents.
+
+Once development begins on the `feature1` branch, any new commits made on that branch create new commit objects. The `feature1` branch pointer moves forward to these new commits, while the `main` branch continues pointing to its previous commit. As a result, the two branches diverge and maintain separate histories. Similarly, if bug fixes or additional work are later performed on the `main` branch, new commits are created there, causing the `main` pointer to advance independently. This allows developers to work on multiple features, bug fixes, or experiments simultaneously without affecting each other's work.
+
+To visualize the commit history, the instructor first demonstrates the `git log` command, which displays the commit history of the current branch along with commit hashes and commit messages. They also mention using graphical options such as `git log --graph` to obtain a more visual representation of the commit structure. However, because no branches have been merged yet, the commit graph still appears mostly linear.
+
+Finally, the instructor recommends installing the **Git Graph** extension in Visual Studio Code for a richer visualization of the repository history. After opening the Source Control panel and launching Git Graph, users can view all commits, branches, and their relationships in an interactive graph. Selecting any commit displays detailed information such as its commit hash, commit message, author, and parent commit. The instructor highlights the **parent** field, explaining that every normal commit has one parent, while merge commits (covered in a later lesson) may have multiple parents. The video concludes by reinforcing that Git branches are simply lightweight pointers to commits rather than copies of the project, making branching fast and memory-efficient. The next lesson will focus on how separate branches can be merged back together after development is complete.
+
+
+git log describes all the commits of the current branch or all the brnches
+
+By default, git log shows the commit history reachable from the current branch (HEAD). It does not automatically show commits that exist only on other branches.
+
+For example:
+
+main:
+A --- B --- C
+
+feature1:
+       \
+        D --- E
+If you are on main and run:
+git log
+
+You'll see:
+
+C
+B
+A
+
+You won't see commits D and E because they are only on feature1.
+
+If you switch to feature1 and run:
+git log
+
+You'll see:
+
+E
+D
+B
+A
+
+Since feature1 was created from commit B, its history includes A and B as well.
+
+How to see commits from all branches
+
+Use:
+
+git log --all
+
+This displays commits from every branch in the repository.
+
+A more readable version is:
+
+git log --all --oneline --graph --decorate
+
+Example output:
+
+* e4f5g6 (feature1) Add admin service
+* d3e4f5 Create feature1
+| * c2d3e4 (main) Fix login bug
+|/
+* b1c2d3 Initial project
+Summary
+git log → Shows commits reachable from the current branch.
+git log --all → Shows commits from all local branches.
+git log --all --graph --oneline --decorate → Best command to visualize the commit history and branch structure.
+
+
+
+What if I want to push the changes on the feature1 beanch on the local repo and now I want to push hat on the remote repo
+How to do that
+
+If you've already created the feature1 branch locally and made some commits on it, pushing those changes to the remote repository is straightforward.
+
+Step 1: Make sure you're on feature1
+git branch
+
+The current branch will have a * next to it.
+
+Example:
+
+* feature1
+  main
+
+If you're not on feature1, switch to it:
+
+git switch feature1
+Step 2: Stage and commit your changes (if you haven't already)
+git add .
+git commit -m "Add admin service"
+
+If you've already committed your changes, you can skip this step.
+
+Step 3: Push the branch to the remote repository
+
+If this is the first time you're pushing feature1:
+
+git push -u origin feature1
+origin is the name of your remote repository.
+feature1 is the branch you're pushing.
+-u (or --set-upstream) tells Git to remember that your local feature1 branch tracks the remote feature1 branch.
+
+After this first push, your branch exists on GitHub.
+
+Step 4: Push future commits
+
+Suppose you make more changes:
+
+git add .
+git commit -m "Implement user validation"
+
+Now you don't need to specify the remote and branch again. Simply run:
+
+git push
+
+Git knows that your local feature1 is tracking origin/feature1, so it pushes the new commits automatically.
+
+Example workflow
+git switch feature1
+# Edit files
+
+git add .
+git commit -m "Implement login feature"
+
+git push -u origin feature1   # First push only
+
+Later:
+
+# Make more changes
+
+git add .
+git commit -m "Fix login bug"
+
+git push                      # Subsequent pushes
+Verify on GitHub
+
+After pushing, you'll see a new branch named feature1 in your GitHub repository. You can switch to that branch on GitHub and view all the commits and files you pushed.
+
+In summary:
+
+First push of a new branch: git push -u origin feature1
+Subsequent pushes on the same branch: git push
+
+
+
+
+
+Git Merge:
+->This video explains how to merge a feature branch into the main branch and then update the remote GitHub repository with the merged changes. The instructor begins by showing that the repository currently contains two branches: `main` and `feature1`. The development work has been completed on the `feature1` branch, and the goal is now to integrate those changes into the `main` branch.
+
+Before performing the merge, the instructor compares the contents of both branches. While on the `main` branch, the project contains only the original files. After switching to the `feature1` branch using `git switch feature1`, an additional file named `adminService.txt` appears, demonstrating that this branch contains new functionality that is not yet present in `main`. The instructor also checks that the working directory is clean (using `git status`) and verifies on GitHub that the `feature1` branch has already been pushed and contains the new file. This confirms that the local and remote versions of the feature branch are synchronized before the merge begins.
+
+The instructor then introduces the two common ways of integrating changes between branches: **merge** and **rebase**. In this lesson, the focus is on the **merge** operation, while rebase will be discussed in a later video. An important rule is emphasized: **you must switch to the branch that should receive the changes before performing a merge**. Since the objective is to bring the changes from `feature1` into `main`, the user first switches to the `main` branch using:
+
+```bash
+git switch main
+```
+
+Once on the `main` branch, the merge is performed using:
+
+```bash
+git merge feature1
+```
+
+This command tells Git to merge the commit history of `feature1` into the currently checked-out branch (`main`). In the demonstration, the merge completes successfully without any conflicts. The instructor notes that in real-world projects Git may report **merge conflicts** if the same parts of the same files have been modified in both branches. Conflict resolution is an important topic that will be covered separately in the next lesson.
+
+After the merge completes, the instructor verifies the result. Looking at the files in the `main` branch now shows the `adminService.txt` file, proving that the changes from `feature1` have been successfully integrated. Running `git status` confirms that the working directory is clean and that all changes have been committed as part of the merge. Using `git log` also shows that the commits originally created on the `feature1` branch are now part of the `main` branch's history. Additionally, the Git Graph extension in Visual Studio Code visually illustrates the merge, showing how the histories of the two branches have been combined into a single commit history.
+
+Although the merge has been completed locally, the instructor points out that GitHub has **not** yet been updated. Refreshing the repository on GitHub reveals that the `feature1` branch contains three files, while the `main` branch still contains only two files. This is because the merge has occurred only in the local repository. Before pushing merged changes, the instructor explains an important best practice: **always pull the latest changes from the remote repository before merging**, especially when working in a team. This ensures that the local `main` branch includes any commits made by collaborators and helps reduce the chances of merge conflicts.
+
+To update the local branch before merging, the recommended command is:
+
+```bash
+git pull origin main
+```
+
+This downloads and integrates the latest changes from the remote `main` branch into the local `main` branch. In this demonstration, the instructor skips this step because there are no collaborators and no additional changes have been made to the remote repository. However, in professional software development, pulling before merging is considered a standard workflow.
+
+After confirming that the merge is complete, the instructor uploads the updated `main` branch to GitHub using:
+
+```bash
+git push origin main
+```
+
+Git successfully pushes the merged commits to the remote repository. Refreshing GitHub now shows that the `main` branch also contains the `adminService.txt` file along with the other project files, confirming that the merge has been successfully propagated to the remote repository.
+
+The video concludes by summarizing the complete merge workflow: develop new features in a separate branch, switch to the target branch (`main`), merge the feature branch into it, optionally pull the latest remote changes before merging, and finally push the updated `main` branch to GitHub. The instructor then introduces the next topic, which will demonstrate how merge conflicts occur and how they can be resolved when multiple branches modify the same files.
+
+
+
+
+Suppose I create a new branch then does it create a new commit
+
+No. Creating a new branch does not create a new commit.
+
+When you create a branch, Git simply creates a new pointer to the current commit.
+
+For example, suppose your commit history is:
+
+A --- B --- C   (main, HEAD)
+
+Now you create a new branch:
+
+git switch -c feature1
+
+The history becomes:
+
+A --- B --- C   (main, feature1, HEAD)
+
+Notice that:
+
+❌ No new commit is created.
+✅ feature1 is just another pointer to commit C.
+✅ Both main and feature1 point to the same commit.
+When is a new commit created?
+
+A new commit is created only when you commit changes.
+
+Suppose you're on feature1:
+
+# Make changes
+git add .
+git commit -m "Add admin service"
+
+Now the history becomes:
+
+          D   (feature1, HEAD)
+         /
+A --- B --- C   (main)
+feature1 moves to the new commit D.
+main still points to C.
+What if you switch back to main and commit?
+git switch main
+
+# Make changes
+git add .
+git commit -m "Fix login bug"
+
+The history becomes:
+
+          D   (feature1)
+         /
+A --- B --- C
+             \
+              E   (main, HEAD)
+
+Now the two branches have diverged.
+
+Key takeaway
+git switch -c feature1 → Creates a new branch only (no commit).
+git commit → Creates a new commit on the current branch.
+A branch in Git is simply a lightweight pointer to a commit, which is why creating branches is extremely fast.
+
+
+
+What does head represent the current branch?
+
+Yes, HEAD represents your current checked-out branch in most situations. More precisely:
+
+HEAD is a pointer to the branch you are currently working on.
+
+Let's understand it step by step.
+
+Initially
+
+Suppose your repository looks like this:
+
+A --- B --- C
+              ↑
+            main
+              ↑
+            HEAD
+
+Here:
+
+main points to the latest commit C.
+HEAD points to main.
+
+So when you make a new commit, Git knows it should update the main branch.
+
+Create a new branch
+git switch -c feature1
+
+Now the repository looks like:
+
+A --- B --- C
+              ↑
+        main  feature1
+               ↑
+             HEAD
+
+Notice:
+
+Both main and feature1 point to commit C.
+But HEAD now points to feature1, because that's your current branch.
+Make a commit on feature1
+git commit -m "Add admin service"
+
+Now:
+
+A --- B --- C
+              ↑
+            main
+
+               \
+                D
+                ↑
+            feature1
+                ↑
+              HEAD
+
+Since HEAD points to feature1, Git moves feature1 to the new commit D. The main branch remains at C.
+
+Switch back to main
+git switch main
+
+Now:
+
+A --- B --- C
+              ↑
+            main
+              ↑
+            HEAD
+
+               \
+                D
+                ↑
+            feature1
+
+Only HEAD moved. The branches themselves did not.
+
+What does git log show?
+
+If you're on feature1, you'll see something like:
+
+commit d4e5f6...
+(HEAD -> feature1)
+
+If you switch to main:
+
+commit c3d4e5...
+(HEAD -> main)
+
+This means:
+
+HEAD → the branch you're currently on.
+That branch → the latest commit in its history.
+One exception: Detached HEAD
+
+Normally, HEAD points to a branch. However, if you check out a specific commit instead of a branch:
+
+git checkout abc1234
+
+then HEAD points directly to that commit, not to any branch. This is called a detached HEAD state.
+
+For beginners, you can safely remember:
+
+HEAD = "Where am I currently working?"
+
+It usually points to your current branch, and that branch points to its latest commit.
+
+
+Does git merge always merge to the main branch
+
+No. git merge does not always merge into the main branch. It merges into whichever branch you are currently on.
+
+The syntax is:
+
+git merge <branch-to-merge-from>
+
+Think of it like this:
+
+Current branch ← Branch you specify
+
+Example 1: Merge feature1 into main
+git switch main
+git merge feature1
+
+This means:
+
+main ← feature1
+
+The changes from feature1 are merged into main.
+
+Example 2: Merge main into feature1
+
+Suppose someone else has updated main, and you want your feature branch to include those latest changes.
+
+git switch feature1
+git merge main
+
+This means:
+
+feature1 ← main
+
+Now feature1 contains the latest commits from main.
+
+Example 3: Merge one feature branch into another
+
+You can even merge between feature branches:
+
+git switch feature2
+git merge feature1
+
+This means:
+
+feature2 ← feature1
+Easy rule to remember
+
+The command:
+
+git merge X
+
+always means:
+
+Merge branch X into the branch I'm currently on.
+
+So before running git merge, check your current branch:
+
+git branch
+
+The branch marked with * is the one that will receive the changes.
+
+For example:
+
+* main
+  feature1
+
+Running:
+
+git merge feature1
+
+merges feature1 into main.
+
+If instead you see:
+
+  main
+* feature1
+
+then running:
+
+git merge main
+
+merges main into feature1.
+
+
+Git Rebase:
+-># Git Rebase Explained in Depth
+
+## Why do we need Rebase when we already have Merge?
+
+At first, it may seem confusing that Git provides two different commands—**merge** and **rebase**—to combine branches.
+
+If both commands combine branches, why not have just one?
+
+The answer is that **both commands achieve the same end result (bringing changes from one branch into another), but they do it in different ways and produce different commit histories.**
+
+* **Merge** preserves the actual history of development.
+* **Rebase** rewrites the history to make it look cleaner and more linear.
+
+To understand this properly, let's first see what happens when developers work on different branches.
+
+---
+
+# Step 1: Initial Repository
+
+Suppose your repository starts like this:
+
+```text
+A --- B --- C   (main)
+```
+
+Here:
+
+* `A`, `B`, and `C` are commits.
+* `main` points to commit `C`.
+* `HEAD` also points to `main` because you're currently working on it.
+
+Everything is happening in a straight line.
+
+---
+
+# Step 2: Create a Feature Branch
+
+Now you create another branch.
+
+```bash
+git switch -c feature
+```
+
+Git **does not create a new commit.**
+
+Instead, it simply creates another pointer.
+
+```text
+A --- B --- C
+              ↑
+        main  feature
+```
+
+Both branches point to exactly the same commit.
+
+---
+
+# Step 3: Work on Feature Branch
+
+Now you switch to `feature` and make two commits.
+
+```bash
+git switch feature
+```
+
+Commit 1
+
+```
+D
+```
+
+Commit 2
+
+```
+E
+```
+
+Now the repository becomes
+
+```text
+A --- B --- C   (main)
+              \
+               D --- E   (feature)
+```
+
+Notice:
+
+* `main` still points to `C`
+* `feature` now points to `E`
+
+The branches have diverged.
+
+---
+
+# Step 4: Meanwhile Main Also Changes
+
+Suppose another developer fixes a bug in the main branch.
+
+They switch back to `main`
+
+```bash
+git switch main
+```
+
+and make another commit.
+
+```
+F
+```
+
+Now the repository looks like
+
+```text
+          D --- E   (feature)
+         /
+A --- B --- C --- F   (main)
+```
+
+Now both branches have their own work.
+
+This is the situation that exists in almost every software project.
+
+---
+
+# Option 1 — Merge
+
+Suppose you now execute
+
+```bash
+git switch main
+git merge feature
+```
+
+Git combines both histories.
+
+The repository becomes
+
+```text
+          D --- E
+         /       \
+A --- B --- C --- F --- M   (main)
+```
+
+`M` is called a **merge commit**.
+
+It has **two parents**:
+
+* Parent 1 → `F`
+* Parent 2 → `E`
+
+Git created this extra commit because it is preserving the complete history of both branches.
+
+If you run
+
+```bash
+git log --graph
+```
+
+you'll see something like
+
+```text
+*   M
+|\
+| * E
+| * D
+* | F
+|/
+* C
+* B
+* A
+```
+
+Notice the branching structure.
+
+This graph accurately tells the story:
+
+* Feature work started here.
+* Main continued independently.
+* Both were merged later.
+
+This is called the **true development history**.
+
+---
+
+# The Problem with Merge
+
+Imagine your team creates
+
+* 100 feature branches
+* 40 bug-fix branches
+* 30 hot-fix branches
+
+After a few months your graph looks like
+
+```text
+        /----\
+------/------\-------
+     /----\    \----
+----/------\---------
+```
+
+The repository becomes harder to read.
+
+Nothing is wrong.
+
+It is simply messy.
+
+---
+
+# Option 2 — Rebase
+
+Instead of merging, suppose we use
+
+```bash
+git switch main
+git rebase feature
+```
+
+(Or, more commonly, developers rebase the feature branch onto main before merging.)
+
+Git does **not create a merge commit.**
+
+Instead, Git changes history.
+
+It says
+
+> "Pretend these commits happened after the latest commit."
+
+So instead of
+
+```text
+          D --- E
+         /
+A --- B --- C --- F
+```
+
+Git rewrites history as
+
+```text
+A --- B --- C --- D' --- E' --- F'
+```
+
+or depending on the direction of the rebase,
+
+```text
+A --- B --- C --- F --- D' --- E'
+```
+
+Notice something important.
+
+The commits are now
+
+```
+D'
+E'
+```
+
+not
+
+```
+D
+E
+```
+
+Why?
+
+Because Git actually **creates new commits**.
+
+It copies the changes from
+
+```
+D
+E
+```
+
+and reapplies them elsewhere.
+
+The original commits still exist temporarily but are no longer referenced.
+
+That is why people say
+
+> **Rebase rewrites history.**
+
+---
+
+# What does "rewriting history" mean?
+
+Suppose commit `D`
+
+```
+Commit Hash:
+7f83ab
+```
+
+After rebase
+
+Git creates
+
+```
+Commit Hash:
+91cd12
+```
+
+Even though the code is identical,
+
+the commit hash changes because
+
+* parent changed
+* timestamp changed
+* metadata changed
+
+A commit hash uniquely depends on all this information.
+
+So Git cannot simply move commits.
+
+It recreates them.
+
+---
+
+# Why does the graph look cleaner?
+
+After rebase
+
+```text
+A --- B --- C --- F --- D' --- E'
+```
+
+There is no branch.
+
+Everything is in one straight line.
+
+Running
+
+```bash
+git log --graph
+```
+
+shows
+
+```text
+E'
+D'
+F
+C
+B
+A
+```
+
+instead of
+
+```text
+M
+|\
+| E
+| D
+F
+C
+B
+A
+```
+
+This is why people like rebase.
+
+---
+
+# Merge vs Rebase
+
+## Merge
+
+```
+A---B---C------F------M
+         \            /
+          D---------E
+```
+
+Advantages
+
+* Preserves complete history.
+* Never rewrites commits.
+* Safe for shared branches.
+* Easier to understand exactly how development happened.
+
+Disadvantages
+
+* Commit graph becomes messy.
+* Many merge commits appear.
+
+---
+
+## Rebase
+
+```
+A---B---C---F---D'---E'
+```
+
+Advantages
+
+* Very clean history.
+* Linear commit graph.
+* Easier to read `git log`.
+
+Disadvantages
+
+* Rewrites commit history.
+* Changes commit hashes.
+* Can cause problems if used on branches already shared with others.
+
+---
+
+# Which one should you use?
+
+### Use Merge when
+
+* Working on shared branches.
+* Collaborating with multiple developers.
+* You want to preserve the exact development history.
+* You're merging a completed feature into `main`.
+
+---
+
+### Use Rebase when
+
+* Cleaning up your own local feature branch.
+* Updating your feature branch with the latest changes from `main`.
+* Preparing commits before opening a Pull Request.
+* You want a clean, linear history.
+
+---
+
+# Best Practice in Real Projects
+
+A very common workflow is:
+
+1. Create a feature branch.
+
+```bash
+git switch -c feature
+```
+
+2. Work and commit normally.
+
+```bash
+git add .
+git commit -m "Implement login"
+```
+
+3. Before merging, update your branch with the latest `main`.
+
+```bash
+git switch feature
+git rebase main
+```
+
+4. Resolve conflicts (if any).
+
+5. Push the rebased branch.
+
+6. Open a Pull Request.
+
+7. Merge into `main`.
+
+This keeps the project history clean while still allowing code review through Pull Requests.
+
+---
+
+# Key Takeaways
+
+* **Merge** combines branches by creating a **merge commit** and preserves the true history.
+* **Rebase** combines branches by **replaying commits** onto another branch, creating **new commits** with new hashes.
+* Merge produces a branching history; rebase produces a linear history.
+* Rebase does **not** move commits—it creates new ones with the same changes applied in a different place.
+* Use **merge** when preserving history is important and **rebase** when you want a cleaner commit history on your own branch.
+
+
+
+Git Merge Conflict:
+-># Git Merge Conflicts Explained in Depth
+
+A **merge conflict** occurs when Git cannot automatically decide how to combine changes from two branches.
+
+Git is very good at merging changes automatically. If two developers modify **different files** or **different lines of the same file**, Git merges them without any problem.
+
+However, if both branches modify **the same line of the same file**, Git has no way of knowing which version should be kept. Instead of making a wrong decision, Git stops the merge and asks the developer to resolve the conflict manually.
+
+---
+
+# Example Setup
+
+Suppose the repository currently looks like this:
+
+```text
+A --- B --- C   (main)
+         \
+          D --- E   (feature3)
+```
+
+Here:
+
+* `main` contains commits `A`, `B`, and `C`.
+* `feature3` was created from commit `B`.
+* New work has been done independently on both branches.
+
+---
+
+# Step 1: Modify the Same File in the Main Branch
+
+Suppose `adminService.txt` currently contains:
+
+```text
+Add Users
+Change Roles
+Close the connection
+```
+
+You switch to the `main` branch:
+
+```bash
+git switch main
+```
+
+Now you modify the last line:
+
+```text
+Add Users
+Change Roles
+Close **My** Database Connection
+```
+
+Then you commit:
+
+```bash
+git add .
+git commit -m "Updated database connection"
+```
+
+Now the `main` branch has this version of the file.
+
+---
+
+# Step 2: Modify the Same File in the Feature Branch
+
+Now switch to the feature branch:
+
+```bash
+git switch feature3
+```
+
+Open the same file (`adminService.txt`) and modify **the same line**, but differently.
+
+Instead of writing:
+
+```text
+Close My Database Connection
+```
+
+you write:
+
+```text
+Close Harsh's Database Connection
+```
+
+Then commit:
+
+```bash
+git add .
+git commit -m "Changed database connection"
+```
+
+Now both branches contain different versions of the same line.
+
+---
+
+# Repository Now
+
+```text
+                feature3
+                    |
+A ---- B ---- C ----E
+
+main
+ |
+D
+```
+
+Both branches have changed the same file.
+
+More importantly,
+
+they changed **the same line**.
+
+---
+
+# Step 3: Try to Merge
+
+Switch back to `main`.
+
+```bash
+git switch main
+```
+
+Now merge:
+
+```bash
+git merge feature3
+```
+
+Git starts comparing both branches.
+
+It notices:
+
+* Same file ✔
+* Same line ✔
+* Different content ✔
+
+Now Git stops.
+
+Instead of merging automatically, it prints something similar to:
+
+```text
+Auto-merging adminService.txt
+
+CONFLICT (content):
+Merge conflict in adminService.txt
+
+Automatic merge failed.
+Fix conflicts and then commit the result.
+```
+
+Notice something important.
+
+Git **does not fail because two branches changed the same file.**
+
+Git fails because they changed **the same part of that file.**
+
+---
+
+# Why Doesn't Git Decide Automatically?
+
+Suppose Git sees this.
+
+### Main Branch
+
+```text
+Close My Database Connection
+```
+
+### Feature Branch
+
+```text
+Close Harsh's Database Connection
+```
+
+Which one is correct?
+
+Git has no idea.
+
+Maybe
+
+* yours is correct,
+* the other developer's is correct,
+* both are needed,
+* or neither is correct.
+
+Only a developer can decide.
+
+Therefore Git asks you to resolve the conflict manually.
+
+---
+
+# What Does the File Look Like?
+
+Git inserts conflict markers inside the file.
+
+Example:
+
+```text
+<<<<<<< HEAD
+Close My Database Connection
+=======
+Close Harsh's Database Connection
+>>>>>>> feature3
+```
+
+These symbols are added by Git.
+
+They are **not part of your program.**
+
+---
+
+# Understanding the Conflict Markers
+
+```text
+<<<<<<< HEAD
+```
+
+Everything below this line belongs to your **current branch**.
+
+Since you were on `main`,
+
+this represents the changes in `main`.
+
+---
+
+```text
+=======
+```
+
+This separates both versions.
+
+---
+
+```text
+>>>>>>> feature3
+```
+
+Everything above this line belongs to the incoming branch (`feature3`).
+
+---
+
+So Git is literally asking:
+
+> Which version do you want?
+
+---
+
+# How to Resolve the Conflict
+
+Suppose you decide that the feature branch contains the correct version.
+
+Then remove everything except:
+
+```text
+Close Harsh's Database Connection
+```
+
+Also delete all the conflict markers.
+
+The final file becomes:
+
+```text
+Add Users
+Change Roles
+Close Harsh's Database Connection
+```
+
+Save the file.
+
+---
+
+# Tell Git the Conflict Is Solved
+
+After editing the file,
+
+stage it again.
+
+```bash
+git add adminService.txt
+```
+
+or
+
+```bash
+git add .
+```
+
+This tells Git:
+
+> "I have resolved the conflict."
+
+---
+
+# Finish the Merge
+
+Now complete the merge.
+
+```bash
+git commit
+```
+
+Git creates a merge commit.
+
+Now the repository looks like
+
+```text
+            D --- E
+           /       \
+A --- B --- C ------ M
+```
+
+where `M` is the merge commit.
+
+The conflict has now been resolved.
+
+---
+
+# Viewing the Conflict Using `git diff`
+
+If you're working in the terminal,
+
+you can compare changes using:
+
+```bash
+git diff feature3
+```
+
+Git shows exactly what differs between the branches.
+
+Editors like VS Code make this much easier by displaying both versions side by side and providing buttons such as **Accept Current Change**, **Accept Incoming Change**, **Accept Both Changes**, or **Compare Changes**.
+
+---
+
+# Merge Conflicts During `git pull`
+
+A merge conflict doesn't occur only with `git merge`.
+
+It can also happen while running:
+
+```bash
+git pull origin main
+```
+
+Why?
+
+Because **`git pull` is actually two commands combined.**
+
+```text
+git pull
+       |
+       +--> git fetch
+       |
+       +--> git merge
+```
+
+First Git downloads the latest commits from the remote repository.
+
+Then Git tries to merge those commits into your local branch.
+
+If both your local branch and the remote branch modified the same lines, Git cannot merge them automatically, resulting in a merge conflict.
+
+---
+
+# Example
+
+### Remote Repository
+
+```text
+Close MySQL Database Connection
+```
+
+### Your Local Repository
+
+```text
+Close Oracle Database Connection
+```
+
+Now run:
+
+```bash
+git pull origin main
+```
+
+Git downloads the remote changes and then tries to merge them.
+
+Since both versions changed the same line differently, Git reports a conflict.
+
+The resolution process is exactly the same:
+
+1. Open the conflicted file.
+2. Decide which version to keep (or combine both).
+3. Remove the conflict markers.
+4. Save the file.
+5. Stage the resolved file:
+
+```bash
+git add .
+```
+
+6. Complete the merge:
+
+```bash
+git commit
+```
+
+---
+
+# Merge Conflicts During Rebase
+
+Conflicts can also occur during a rebase.
+
+Suppose you run:
+
+```bash
+git rebase main
+```
+
+Git begins replaying your commits one by one onto the latest `main`.
+
+If one of your commits modifies the same lines that were changed in `main`, Git pauses the rebase and reports a conflict.
+
+You resolve the conflict in the same way:
+
+1. Edit the file.
+2. Remove the conflict markers.
+3. Save the file.
+4. Stage the file:
+
+```bash
+git add .
+```
+
+5. Continue the rebase:
+
+```bash
+git rebase --continue
+```
+
+---
+
+# Summary
+
+* A **merge conflict** occurs when Git cannot automatically combine changes from two branches.
+* Conflicts most commonly happen when the **same line of the same file** is modified differently in two branches.
+* Git marks the conflicting sections using `<<<<<<<`, `=======`, and `>>>>>>>`.
+* The developer must decide which version to keep or how to combine them.
+* After resolving the conflict:
+
+  1. Save the file.
+  2. Stage it using `git add`.
+  3. Complete the operation with `git commit` (for a merge) or `git rebase --continue` (for a rebase).
+* Merge conflicts can occur during **`git merge`**, **`git pull`** (because it performs a merge after fetching), and **`git rebase`**.
+* A merge conflict is **not an error in Git**—it is Git asking for human input when it cannot safely determine the correct version of the code.
+
+
+
+Git Time Travel:
+-># Git Time Travel Explained in Detail
+
+One of Git's most powerful features is the ability to **travel back to any previous version of your project**. Since Git stores every commit permanently (unless explicitly removed), you can return to any point in your project's history, inspect it, test it, or even start new development from that point. This concept is often referred to as **time travel** in Git.
+
+Imagine that your project has gone through several versions over time. Each commit represents a snapshot of your project at a particular moment.
+
+```
+Commit History
+
+A ---- B ---- C ---- D ---- E ---- F
+                                 ↑
+                               HEAD
+                               main
+```
+
+Here:
+
+* `A` is the first commit.
+* `F` is the latest commit.
+* `main` points to `F`.
+* `HEAD` points to `main`, indicating that you are currently working on the latest version.
+
+Normally, when you work on a project, you continue making new commits from the latest commit (`F`). However, Git also allows you to return to an older commit whenever necessary.
+
+---
+
+# Why Would You Go Back to an Older Commit?
+
+There are many practical situations where this is useful.
+
+### 1. A Previous Version Was More Stable
+
+Suppose your project evolved like this:
+
+```
+A ---- B ---- C ---- D ---- E ---- F
+```
+
+After several months, you realize that commit `C` was the most stable version of your application.
+
+Maybe later commits introduced bugs or unnecessary features.
+
+Instead of deleting everything after `C`, Git allows you to revisit that exact version.
+
+---
+
+### 2. Create a Lite Version of Your Product
+
+Many popular applications have two versions:
+
+* Full Version
+* Lite Version
+
+For example:
+
+* Facebook Lite
+* Messenger Lite
+* Spotify Lite
+
+Suppose your latest product looks like this:
+
+```
+A ---- B ---- C ---- D ---- E ---- F
+```
+
+where:
+
+* `F` contains every feature.
+* `C` contains only the essential features.
+
+Rather than removing features from the latest version, you can return to commit `C` and build a separate Lite version from there.
+
+This is exactly the scenario demonstrated in the video.
+
+---
+
+# Viewing Commit History
+
+To see all commits, use:
+
+```bash
+git log
+```
+
+Example:
+
+```
+commit f71ac29...
+Author: John
+
+Merge feature1
+
+commit c91ab43...
+
+Added Admin Service
+
+commit a75bc11...
+
+Initial Project
+```
+
+Each commit has a unique **commit hash** (also called a commit ID).
+
+Example:
+
+```
+f71ac29a13b847...
+```
+
+This uniquely identifies a commit.
+
+---
+
+# Going Back to an Older Commit
+
+Suppose you want to visit commit
+
+```
+c91ab43
+```
+
+Run:
+
+```bash
+git checkout c91ab43
+```
+
+Git now changes your working directory to exactly how the project looked when that commit was created.
+
+All files immediately change.
+
+For example:
+
+Latest project:
+
+```
+login.java
+user.java
+adminService.java
+payment.java
+```
+
+Older commit:
+
+```
+login.java
+user.java
+```
+
+After checkout, Git automatically removes the newer files and restores the older versions.
+
+It feels like you've travelled back in time.
+
+---
+
+# What Happens to HEAD?
+
+Before checkout:
+
+```
+A ---- B ---- C ---- D ---- E
+                           ↑
+                         main
+                           ↑
+                         HEAD
+```
+
+After running
+
+```bash
+git checkout C
+```
+
+something interesting happens.
+
+```
+A ---- B ---- C ---- D ---- E
+              ↑        ↑
+            HEAD     main
+```
+
+Notice:
+
+* `main` still points to the latest commit (`E`).
+* `HEAD` no longer points to `main`.
+* `HEAD` now points **directly to commit `C`**.
+
+This is called a **Detached HEAD** state.
+
+---
+
+# What is Detached HEAD?
+
+Normally:
+
+```
+HEAD → main → Latest Commit
+```
+
+But after checking out a commit:
+
+```
+HEAD → Commit
+```
+
+HEAD is no longer attached to any branch.
+
+That's why Git displays a message similar to:
+
+```
+You are in 'detached HEAD' state.
+```
+
+This means:
+
+> "You are viewing an old snapshot of your project. You're not working on any branch."
+
+---
+
+# Can You Make Changes Here?
+
+Yes.
+
+You can edit files.
+
+Create new files.
+
+Delete files.
+
+Everything works normally.
+
+However, there is one important issue.
+
+Suppose you edit files and commit.
+
+Where should Git place that commit?
+
+```
+main
+feature1
+feature2
+```
+
+None of these branches point here.
+
+Git has nowhere permanent to store your new work.
+
+That's why Git recommends creating a new branch before continuing development.
+
+---
+
+# Creating a New Branch from an Older Commit
+
+Suppose you checked out commit `C`.
+
+Now create a new branch.
+
+Using the older syntax:
+
+```bash
+git checkout -b lite-version
+```
+
+or the modern syntax:
+
+```bash
+git switch -c lite-version
+```
+
+Now the repository becomes
+
+```
+A ---- B ---- C ---- D ---- E
+              ↑
+        lite-version
+              ↑
+            HEAD
+
+main ------------------------↑
+```
+
+Notice:
+
+* `main` still points to the latest commit.
+* `lite-version` starts from commit `C`.
+
+You can now safely continue development without affecting `main`.
+
+---
+
+# Modifying the Lite Version
+
+Suppose the latest application has these features:
+
+```
+Admin Service
+Payment
+Avatar
+Notifications
+```
+
+The Lite version doesn't need everything.
+
+You remove:
+
+* Avatar
+* Extra Admin Features
+
+Your files become smaller.
+
+Now commit:
+
+```bash
+git add .
+git commit -m "Lite version ready"
+```
+
+The repository now looks like
+
+```
+                    D ---- E
+                   /
+A ---- B ---- C
+              \
+               L
+```
+
+where `L` is the first commit in the Lite version.
+
+Notice that the Lite version has its own independent history.
+
+Nothing changes in the `main` branch.
+
+---
+
+# Pushing the New Branch to GitHub
+
+Since `lite-version` exists only locally, push it to GitHub:
+
+```bash
+git push origin lite-version
+```
+
+GitHub now contains:
+
+```
+main
+feature1
+lite-version
+```
+
+The Lite version becomes its own branch, allowing it to be developed independently or even merged later if needed.
+
+---
+
+# Important Difference: Checkout Commit vs Checkout Branch
+
+### Checking out a branch
+
+```bash
+git switch main
+```
+
+or
+
+```bash
+git checkout main
+```
+
+Result:
+
+```
+HEAD → main
+```
+
+You are working normally.
+
+---
+
+### Checking out a commit
+
+```bash
+git checkout c91ab43
+```
+
+Result:
+
+```
+HEAD → c91ab43
+```
+
+Detached HEAD.
+
+You are no longer on a branch.
+
+---
+
+# Modern Alternative
+
+Although the instructor uses:
+
+```bash
+git checkout <commit-hash>
+```
+
+Git now recommends:
+
+```bash
+git switch --detach <commit-hash>
+```
+
+This makes it explicit that you're intentionally entering a detached HEAD state.
+
+---
+
+# Summary
+
+* Every Git commit is a permanent snapshot of your project.
+* `git log` displays the complete commit history along with each commit's unique hash.
+* You can return to any previous version of your project by checking out its commit hash.
+* Checking out a commit places Git in a **Detached HEAD** state because `HEAD` points directly to a commit instead of a branch.
+* While in a detached HEAD state, you can inspect or modify the project, but new commits are not associated with any branch unless you create one.
+* To continue development from an older version, create a new branch using `git switch -c <branch-name>` (or `git checkout -b <branch-name>`).
+* After creating the branch, you can make changes, commit them, and push the branch to GitHub just like any other branch.
+* This feature makes Git extremely powerful, allowing developers to revisit stable versions, debug older releases, create alternative editions (such as Lite versions), or start entirely new development from any point in the project's history without affecting existing branches.
+
+
+
+Git Stash:
+-># Git Stash Explained in Detail
+
+One of the most common situations developers face is **having unfinished work that cannot yet be committed**, while simultaneously needing to switch to another branch to work on something urgent. Git provides a feature called **Git Stash** to solve exactly this problem.
+
+A **stash** is like a temporary storage area where Git can save your uncommitted changes. Once those changes are safely stored, your working directory becomes clean, allowing you to switch branches freely. Later, whenever you're ready to continue your work, you can restore the saved changes back into your working directory.
+
+Think of Git Stash as **temporarily putting your unfinished work into a drawer**. The work is not deleted, committed, or pushed to GitHub—it is simply set aside until you need it again.
+
+---
+
+# The Problem Git Stash Solves
+
+Suppose your repository contains two branches:
+
+```text
+main
+feature1
+```
+
+The `main` branch contains production-ready code, while `feature1` is where you are developing a new feature.
+
+You switch to the feature branch:
+
+```bash
+git switch feature1
+```
+
+Now you start implementing a new AI feature.
+
+Your file might look like this:
+
+```text
+User Service
+
+Create User
+Delete User
+Update User
+
+AI Feature (Work in Progress)
+```
+
+At this point:
+
+* You have modified the file.
+* The feature is only partially complete.
+* You are **not ready to commit** because the code is incomplete.
+
+Running:
+
+```bash
+git status
+```
+
+produces something similar to:
+
+```text
+On branch feature1
+
+Changes not staged for commit:
+
+modified: userService.txt
+```
+
+Everything is normal—you simply have uncommitted changes.
+
+---
+
+# Suddenly an Urgent Bug Appears
+
+Imagine your manager says:
+
+> "The production application has a critical bug. Please fix it immediately."
+
+The bug exists on the `main` branch.
+
+So naturally you try to switch:
+
+```bash
+git switch main
+```
+
+Instead of switching, Git displays an error:
+
+```text
+error: Your local changes to the following files
+would be overwritten by checkout.
+
+Please commit your changes or stash them before you switch branches.
+```
+
+---
+
+# Why Does Git Prevent the Switch?
+
+Suppose your branches currently look like this.
+
+### Main
+
+```text
+User Service
+
+Create User
+Delete User
+Update User
+```
+
+### Feature1 (Uncommitted)
+
+```text
+User Service
+
+Create User
+Delete User
+Update User
+
+AI Feature
+```
+
+If Git allowed you to switch branches without doing anything, what should happen to the unfinished AI feature?
+
+Should it:
+
+* disappear?
+* move to `main`?
+* be deleted?
+
+Git doesn't know.
+
+Instead of risking data loss, Git blocks the branch switch.
+
+---
+
+# One Solution: Commit the Changes
+
+You could simply commit your work.
+
+```bash
+git add .
+git commit -m "Working on AI feature"
+```
+
+But this is often a bad idea.
+
+Why?
+
+Because:
+
+* the feature isn't complete,
+* it might not even compile,
+* tests may fail,
+* you don't want incomplete work in the repository history.
+
+So committing is not the right solution.
+
+---
+
+# The Better Solution: Git Stash
+
+Instead, save your unfinished work using:
+
+```bash
+git stash
+```
+
+Git responds with something similar to:
+
+```text
+Saved working directory and index state
+WIP on feature1
+```
+
+"WIP" stands for **Work In Progress**.
+
+Git has now:
+
+* saved all your uncommitted changes,
+* restored your files to their last committed state,
+* cleaned your working directory.
+
+It may look like your code has disappeared.
+
+It hasn't.
+
+Git has simply hidden it safely.
+
+---
+
+# What Happens Internally?
+
+Before stashing:
+
+```text
+feature1
+
+User Service
+
+Create User
+Delete User
+Update User
+
+AI Feature
+```
+
+After:
+
+```text
+feature1
+
+User Service
+
+Create User
+Delete User
+Update User
+```
+
+The AI feature disappears from the file.
+
+But Git has secretly stored it inside the repository.
+
+Think of it like this:
+
+```text
+Working Directory
+        ↓
+
++---------------------+
+|    Git Stash        |
+|---------------------|
+| AI Feature          |
+| Modified Files      |
+| Uncommitted Changes |
++---------------------+
+```
+
+The work is safely stored.
+
+---
+
+# Now Switching Branches Works
+
+Since your working directory is clean:
+
+```bash
+git switch main
+```
+
+works immediately.
+
+Now you're on `main`.
+
+---
+
+# Fix the Production Bug
+
+Suppose you correct the bug.
+
+Check the status:
+
+```bash
+git status
+```
+
+Stage the changes:
+
+```bash
+git add .
+```
+
+Commit:
+
+```bash
+git commit -m "Fix issue #234"
+```
+
+Now the production bug is fixed.
+
+---
+
+# Return to Your Feature Branch
+
+Go back:
+
+```bash
+git switch feature1
+```
+
+Your AI feature is still missing.
+
+Don't panic.
+
+It is inside the stash.
+
+---
+
+# View All Stashes
+
+Run:
+
+```bash
+git stash list
+```
+
+Example:
+
+```text
+stash@{0}: WIP on feature1
+stash@{1}: WIP on feature2
+```
+
+Each stash receives its own identifier.
+
+The newest stash is always:
+
+```text
+stash@{0}
+```
+
+The older ones become:
+
+```text
+stash@{1}
+stash@{2}
+...
+```
+
+You can have multiple stashes.
+
+---
+
+# Restore the Saved Work
+
+To restore the most recent stash:
+
+```bash
+git stash apply
+```
+
+Immediately your files become:
+
+```text
+User Service
+
+Create User
+Delete User
+Update User
+
+AI Feature
+```
+
+Your unfinished work is back exactly as it was before.
+
+You can now continue development.
+
+---
+
+# Complete the Feature
+
+Once the feature is finished:
+
+```bash
+git add .
+git commit -m "AI feature completed"
+```
+
+Now everything has been committed.
+
+You no longer need the stash.
+
+---
+
+# `git stash apply` vs `git stash pop`
+
+The instructor demonstrates:
+
+```bash
+git stash apply
+```
+
+This command:
+
+* restores the stash,
+* **keeps the stash stored**.
+
+Example:
+
+```text
+Stash List
+
+stash@{0}
+```
+
+After `git stash apply`:
+
+```text
+Working Directory ← Restored
+
+Stash List
+
+stash@{0}
+```
+
+The stash still exists.
+
+---
+
+Another commonly used command is:
+
+```bash
+git stash pop
+```
+
+This:
+
+* restores the stash,
+* removes it from the stash list.
+
+Example:
+
+Before:
+
+```text
+stash@{0}
+```
+
+After:
+
+```text
+Working Directory ← Restored
+
+Stash List
+
+(empty)
+```
+
+This is usually what developers use after they're sure they no longer need the saved copy.
+
+---
+
+# Applying a Specific Stash
+
+If you have multiple stashes:
+
+```text
+stash@{0}
+stash@{1}
+stash@{2}
+```
+
+Restore a specific one:
+
+```bash
+git stash apply stash@{1}
+```
+
+---
+
+# Deleting Stashes
+
+Delete one stash:
+
+```bash
+git stash drop stash@{0}
+```
+
+Delete all stashes:
+
+```bash
+git stash clear
+```
+
+---
+
+# Complete Workflow
+
+Start working:
+
+```bash
+git switch feature1
+```
+
+Modify files.
+
+Not ready to commit.
+
+Save the work:
+
+```bash
+git stash
+```
+
+Switch branches:
+
+```bash
+git switch main
+```
+
+Fix production bug:
+
+```bash
+git add .
+git commit -m "Fix production bug"
+```
+
+Return:
+
+```bash
+git switch feature1
+```
+
+Restore work:
+
+```bash
+git stash apply
+```
+
+Continue coding.
+
+Commit:
+
+```bash
+git add .
+git commit -m "Complete AI feature"
+```
+
+---
+
+# Real-World Analogy
+
+Imagine you're writing a research paper at your desk.
+
+Halfway through, your manager asks you to immediately prepare an urgent report.
+
+You don't want to throw away your unfinished paper, and you don't want to submit it because it's incomplete.
+
+So you place it safely inside a drawer.
+
+You finish the urgent report.
+
+Later, you open the drawer and continue writing the paper.
+
+Git Stash works exactly like that drawer—it temporarily stores your unfinished work so you can switch tasks without losing anything.
+
+---
+
+# Summary
+
+* **Git Stash** temporarily saves **uncommitted changes** without creating a commit.
+* It is useful when you need to switch branches but your current work is incomplete.
+* `git stash` saves your work and restores your working directory to the last committed state.
+* `git stash list` displays all saved stashes.
+* `git stash apply` restores the most recent stash while keeping it in the stash list.
+* `git stash pop` restores the stash and removes it from the stash list.
+* Multiple stashes can be created and restored individually.
+* Once your interrupted work is restored, you can continue coding, commit the completed feature, and proceed normally.
+* Git Stash is intended for **temporary, local work-in-progress**. Stashes are stored only in your local repository and are **not pushed to remote repositories like GitHub**.
+
+
+
+Git Fork:
+-># Git Fork Explained in Detail
+
+In this video, the instructor introduces the concept of **Git Fork**, a feature provided by **GitHub** (and similar Git hosting platforms), not by Git itself. Until now, all the repositories used in the course belonged to the instructor. Since the instructor owned both the local repository and the GitHub repository, they could freely push commits, create branches, merge changes, and delete branches. However, in real-world open-source development, developers often want to contribute to repositories that they **do not own**. This is where **Fork** becomes important.
+
+---
+
+# What is a Fork?
+
+A **fork** is a **personal copy of someone else's GitHub repository** that is created under your own GitHub account.
+
+It allows you to:
+
+* have your own independent copy of a project,
+* make changes freely,
+* commit and push changes,
+* experiment without affecting the original project.
+
+The important point is:
+
+> **A fork copies the GitHub repository, not the local repository.**
+
+For example, suppose Microsoft owns the Visual Studio Code repository.
+
+```text
+Microsoft GitHub Account
+
+VS Code Repository
+```
+
+You cannot directly modify this repository because you are not its owner.
+
+After forking:
+
+```text
+Microsoft GitHub
+       │
+       │ Fork
+       ▼
+Your GitHub Account
+
+VS Code Repository (Your Copy)
+```
+
+Now you own **your copy** of the repository.
+
+---
+
+# Why Do We Need Fork?
+
+Suppose you find an interesting open-source project on GitHub.
+
+For example:
+
+* Visual Studio Code
+* React
+* Spring Boot
+* Linux Kernel
+
+You clone it:
+
+```bash
+git clone https://github.com/microsoft/vscode.git
+```
+
+Now you have the project locally.
+
+You modify the source code.
+
+Everything works perfectly.
+
+Naturally, you try to push your changes:
+
+```bash
+git push origin main
+```
+
+Git responds with something like:
+
+```text
+Permission denied.
+```
+
+Why?
+
+Because the repository belongs to Microsoft.
+
+You are **not the owner**.
+
+You are **not a contributor**.
+
+GitHub prevents anyone from directly modifying someone else's repository.
+
+---
+
+# The Problem Without Fork
+
+Suppose the original repository is:
+
+```text
+Microsoft Repository
+
+VS Code
+```
+
+You clone it.
+
+```text
+Your Computer
+
+VS Code
+```
+
+You modify files.
+
+Now you try:
+
+```bash
+git push
+```
+
+GitHub says:
+
+> You don't have permission.
+
+Nothing is wrong with Git.
+
+GitHub is protecting the repository from unauthorized changes.
+
+---
+
+# The Solution: Fork
+
+Instead of working directly on Microsoft's repository,
+
+click the **Fork** button on GitHub.
+
+GitHub creates:
+
+```text
+Microsoft
+
+VS Code
+        │
+        │ Fork
+        ▼
+
+Your GitHub Account
+
+VS Code
+```
+
+This new repository belongs to **you**.
+
+Now you have complete permission to:
+
+* create branches,
+* commit,
+* push,
+* merge your own branches.
+
+---
+
+# What Happens Internally?
+
+Suppose the original repository looks like:
+
+```text
+GitHub
+
+Microsoft
+    │
+    └── VS Code
+```
+
+After clicking **Fork**:
+
+```text
+GitHub
+
+Microsoft
+    │
+    └── VS Code
+
+Your Account
+    │
+    └── VS Code
+```
+
+Notice something important.
+
+GitHub creates another repository.
+
+It is **not** linked by commits in the same way as a Git branch.
+
+It is an entirely separate repository that initially contains the same code and history as the original.
+
+---
+
+# What Do You Do After Forking?
+
+After the fork exists in your account,
+
+clone **your own repository**, not the original one.
+
+```bash
+git clone https://github.com/yourname/vscode.git
+```
+
+Now the workflow becomes:
+
+```text
+Your GitHub Repository
+          │
+          ▼
+Your Local Repository
+```
+
+You now have full control.
+
+---
+
+# Typical Workflow
+
+### Step 1
+
+Fork the repository.
+
+```text
+Microsoft Repository
+        │
+        ▼
+Your Repository
+```
+
+---
+
+### Step 2
+
+Clone your fork.
+
+```bash
+git clone https://github.com/yourname/vscode.git
+```
+
+---
+
+### Step 3
+
+Create a new branch.
+
+```bash
+git switch -c fix-sidebar
+```
+
+---
+
+### Step 4
+
+Modify the code.
+
+Example:
+
+Move the Activity Bar to a different location or fix a bug.
+
+---
+
+### Step 5
+
+Commit the changes.
+
+```bash
+git add .
+git commit -m "Move sidebar to right"
+```
+
+---
+
+### Step 6
+
+Push to your repository.
+
+```bash
+git push origin fix-sidebar
+```
+
+Notice that you're pushing to **your GitHub repository**, not Microsoft's.
+
+---
+
+# Does the Original Repository Change?
+
+No.
+
+Suppose Microsoft's repository contains:
+
+```text
+Version 1
+```
+
+You fork it.
+
+Now:
+
+```text
+Microsoft
+
+Version 1
+
+----------------
+
+Your Account
+
+Version 1
+```
+
+You modify yours.
+
+```text
+Microsoft
+
+Version 1
+
+----------------
+
+Your Account
+
+Version 2
+```
+
+Microsoft's repository remains completely unchanged.
+
+Only your fork changes.
+
+---
+
+# Can Everyone Use My Changes?
+
+Not yet.
+
+At this point,
+
+only your fork contains your modifications.
+
+The original project still has the old code.
+
+To contribute your improvements to the original project, you need to create a **Pull Request (PR)**.
+
+A Pull Request tells the maintainers:
+
+> "I made these changes in my fork. Please review them and, if you like them, merge them into your repository."
+
+The maintainers can:
+
+* review the code,
+* discuss it,
+* request changes,
+* accept it,
+* reject it.
+
+Only if they approve it are your changes merged into the original repository.
+
+---
+
+# Fork vs Clone
+
+Many beginners confuse these two concepts.
+
+| Fork                                                         | Clone                                                         |
+| ------------------------------------------------------------ | ------------------------------------------------------------- |
+| Creates a copy of a repository on GitHub under your account. | Creates a copy of a GitHub repository on your local computer. |
+| Happens on GitHub.                                           | Happens on your machine.                                      |
+| Used when you don't own the original repository.             | Used to download a repository locally.                        |
+| Creates another remote repository.                           | Creates a local working copy.                                 |
+
+A common workflow is:
+
+```text
+Original Repository
+        │
+        ▼
+Fork
+        │
+        ▼
+Your GitHub Repository
+        │
+        ▼
+Clone
+        │
+        ▼
+Your Local Repository
+```
+
+So, **fork first, then clone your fork**.
+
+---
+
+# Fork vs Branch
+
+Another common confusion is between a **fork** and a **branch**.
+
+| Branch                                               | Fork                                                                           |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Exists inside the same repository.                   | Creates an entirely new repository under your account.                         |
+| Shares the same remote repository.                   | Has its own remote repository.                                                 |
+| Mainly used by people who already have write access. | Mainly used by people who do not have write access to the original repository. |
+| Lightweight pointer to commits.                      | Full repository copy with complete commit history.                             |
+
+For example:
+
+### Branch
+
+```text
+Repository
+
+main
+feature1
+feature2
+```
+
+Everything is inside one repository.
+
+### Fork
+
+```text
+Microsoft Repository
+
+VS Code
+
+--------------------
+
+Your Repository
+
+VS Code
+```
+
+These are two separate repositories.
+
+---
+
+# Real-World Analogy
+
+Imagine your friend writes a book.
+
+You cannot directly edit their original manuscript.
+
+Instead, you make a photocopy of the book.
+
+You write notes, corrections, and improvements on your copy.
+
+When you're happy with your changes, you give your friend the updated copy and ask,
+
+> "Would you like to include these improvements in the next edition?"
+
+Your friend reviews your suggestions and decides whether to include them.
+
+A **fork** is like making that personal copy of someone else's work.
+
+---
+
+# Summary
+
+* **Fork** is a GitHub feature that creates a personal copy of another user's repository in your own GitHub account.
+* It is primarily used when you want to contribute to a repository that you do **not** own and where you do not have write access.
+* After forking, you own the copied repository and can freely create branches, make changes, commit, and push code.
+* The original repository remains completely unchanged until the maintainers accept your contribution.
+* The usual workflow is:
+
+  1. Fork the original repository.
+  2. Clone your fork to your local machine.
+  3. Create a branch.
+  4. Make changes.
+  5. Commit and push to your fork.
+  6. Create a **Pull Request** requesting that the original repository incorporate your changes.
+* A **fork** creates a new repository, whereas a **branch** creates another line of development within the same repository, and a **clone** creates a local copy of a repository on your computer.
+
+
+
+
+Git Pull Request:
+-># Git Pull Request (PR) Explained in Detail
+
+In this video, the instructor explains one of the most important concepts in collaborative software development: the **Pull Request (PR)**.
+
+A **Pull Request** is a request sent to the owner (or maintainers) of a repository asking them to **review and merge your changes into their project**.
+
+It is commonly used in:
+
+* Open-source contributions
+* Team development
+* Company projects
+* Code review workflows
+
+A Pull Request does **not** automatically merge your code. It simply says:
+
+> "I have made some changes. Please review them. If you approve, merge them into your repository."
+
+---
+
+# Why Do We Need a Pull Request?
+
+Suppose Microsoft owns the VS Code repository.
+
+```text
+Microsoft Repository
+
+VS Code
+```
+
+You find a bug.
+
+You fix it.
+
+Now naturally you want everyone using VS Code to benefit from your fix.
+
+Can you directly push your code?
+
+```bash
+git push origin main
+```
+
+No.
+
+GitHub rejects the push because you are **not the owner** of Microsoft's repository.
+
+Only repository owners and collaborators with write access can push directly.
+
+So how can you contribute?
+
+The answer is:
+
+1. Fork the repository.
+2. Make your changes.
+3. Push the changes to **your fork**.
+4. Create a Pull Request.
+
+---
+
+# The Complete Workflow
+
+The entire contribution process looks like this:
+
+```text
+Original Repository
+        │
+        │ Fork
+        ▼
+Your GitHub Repository
+        │
+        │ Clone
+        ▼
+Your Local Repository
+        │
+        │ Modify Code
+        ▼
+Commit Changes
+        │
+        ▼
+Push to Your Fork
+        │
+        ▼
+Create Pull Request
+        │
+        ▼
+Repository Owner Reviews
+        │
+        ▼
+Merge (If Approved)
+```
+
+Notice that **your code reaches the original repository only after the owner approves the Pull Request.**
+
+---
+
+# Step 1 — Fork the Repository
+
+Suppose the original repository belongs to Navin Reddy.
+
+```text
+NavinReddy
+
+quiz-app-spring
+```
+
+You don't own it.
+
+So click **Fork**.
+
+GitHub creates:
+
+```text
+NavinReddy
+
+quiz-app-spring
+
+----------------------------
+
+Your GitHub Account
+
+quiz-app-spring
+```
+
+Now you own your copy.
+
+---
+
+# Step 2 — Clone Your Fork
+
+Clone **your repository**, not the original one.
+
+```bash
+git clone git@github.com:yourname/quiz-app-spring.git
+```
+
+Now your computer contains:
+
+```text
+Your Computer
+
+quiz-app-spring
+```
+
+Everything you do from now on affects **your repository**.
+
+---
+
+# Step 3 — Make Changes
+
+Open the project.
+
+Suppose you improve a controller.
+
+Example:
+
+Before:
+
+```java
+@RestController
+public class QuizController {
+}
+```
+
+You add a helpful comment.
+
+```java
+// Controller for Quiz
+
+@RestController
+public class QuizController {
+}
+```
+
+Imagine instead that you fixed a bug or implemented a feature.
+
+The actual change doesn't matter.
+
+---
+
+# Step 4 — Commit the Changes
+
+Check the status.
+
+```bash
+git status
+```
+
+Stage:
+
+```bash
+git add .
+```
+
+Commit:
+
+```bash
+git commit -m "Added controller comments"
+```
+
+Now your local repository contains the new commit.
+
+---
+
+# Step 5 — Push to Your Fork
+
+Push your commit.
+
+```bash
+git push origin main
+```
+
+Important:
+
+You're pushing to **your GitHub repository**, **not** the original repository.
+
+Now GitHub contains:
+
+```text
+Your GitHub Repository
+
+Latest Commit
+```
+
+The original repository still has the old code.
+
+---
+
+# Step 6 — Create a Pull Request
+
+Go to your fork on GitHub.
+
+Click:
+
+```text
+Pull Requests
+
+↓
+
+New Pull Request
+```
+
+GitHub asks two important questions.
+
+---
+
+## Base Repository
+
+This is the repository that should receive your changes.
+
+Example:
+
+```text
+NavinReddy
+
+quiz-app-spring
+```
+
+---
+
+## Compare Repository
+
+This is your fork.
+
+Example:
+
+```text
+YourAccount
+
+quiz-app-spring
+```
+
+GitHub now compares both repositories.
+
+It calculates every commit and every file you've changed.
+
+---
+
+# GitHub Shows the Differences
+
+Suppose your change is:
+
+```java
+// Controller for Quiz
+```
+
+GitHub highlights it.
+
+Example:
+
+```diff
++ // Controller for Quiz
+```
+
+Every modification is displayed.
+
+The repository owner can inspect every line.
+
+Nothing is hidden.
+
+---
+
+# Creating the Pull Request
+
+Now provide:
+
+Title
+
+Example:
+
+```text
+Improve Quiz Controller Documentation
+```
+
+Description
+
+Example:
+
+```text
+Added comments to improve readability of the Quiz Controller.
+```
+
+Then click:
+
+```text
+Create Pull Request
+```
+
+The Pull Request is now **Open**.
+
+This means:
+
+> "Waiting for review."
+
+---
+
+# What Happens Next?
+
+The repository owner receives a notification.
+
+Example:
+
+```text
+Pull Request #25
+
+YourAccount wants to merge
+1 commit
+```
+
+The owner opens the Pull Request.
+
+They review:
+
+* every file,
+* every changed line,
+* every commit,
+* the discussion.
+
+---
+
+# Code Review
+
+Before accepting a Pull Request,
+
+maintainers usually perform a **code review**.
+
+They check things like:
+
+* Does the code solve the problem?
+* Does it introduce bugs?
+* Is the code readable?
+* Does it follow project guidelines?
+* Are tests passing?
+
+Sometimes they ask you to make improvements before merging.
+
+---
+
+# Possible Outcomes
+
+### 1. Approved
+
+If everything looks good,
+
+they click:
+
+```text
+Merge Pull Request
+```
+
+GitHub merges your commits into the original repository.
+
+Now everyone receives your changes.
+
+---
+
+### 2. Changes Requested
+
+They may write:
+
+> "Please rename this variable."
+
+or
+
+> "Add unit tests."
+
+You make those changes,
+
+push again,
+
+and the Pull Request updates automatically.
+
+You don't create another Pull Request.
+
+---
+
+### 3. Rejected
+
+If the maintainers don't want the change,
+
+they close the Pull Request without merging.
+
+Your fork remains unchanged.
+
+The original repository also remains unchanged.
+
+---
+
+# After Merge
+
+Suppose originally:
+
+```text
+Original Repository
+
+Commit A
+Commit B
+```
+
+Your fork:
+
+```text
+Commit A
+Commit B
+Commit C
+```
+
+After merging:
+
+```text
+Original Repository
+
+Commit A
+Commit B
+Commit C
+```
+
+Your contribution has become part of the official project.
+
+---
+
+# Pull Request vs Git Merge
+
+Many beginners confuse these concepts.
+
+## Git Merge
+
+```bash
+git merge feature1
+```
+
+* Happens locally.
+* Combines branches inside the same repository.
+* No review is required.
+
+Example:
+
+```text
+main
+
+feature1
+
+↓
+
+git merge feature1
+```
+
+---
+
+## Pull Request
+
+A Pull Request happens on GitHub.
+
+```text
+Your Repository
+
+↓
+
+Request
+
+↓
+
+Original Repository
+```
+
+Someone reviews your changes first.
+
+Only after approval are they merged.
+
+So, a Pull Request is **not** the merge itself—it is a request asking maintainers to perform the merge after review.
+
+---
+
+# Pull Request vs Push
+
+Another common confusion.
+
+## Push
+
+```bash
+git push origin main
+```
+
+Uploads commits to **your remote repository**.
+
+No one reviews anything.
+
+---
+
+## Pull Request
+
+Requests another repository to accept your commits.
+
+Review happens before merging.
+
+---
+
+# Real-World Analogy
+
+Imagine a company publishes a textbook.
+
+You discover a typo.
+
+You cannot directly print a new edition of the book.
+
+Instead, you:
+
+1. Make corrections on your copy.
+2. Send the corrected pages to the publisher.
+3. The publisher reviews them.
+4. If they agree, they include your corrections in the next edition.
+
+That process is exactly how a Pull Request works.
+
+---
+
+# Summary
+
+* A **Pull Request (PR)** is a request to merge your changes into another repository or branch after review.
+* It is commonly used for open-source contributions and collaborative development.
+* The typical workflow is:
+
+  1. Fork the original repository.
+  2. Clone your fork locally.
+  3. Create a branch (recommended).
+  4. Make changes.
+  5. Commit the changes.
+  6. Push them to your fork.
+  7. Open a Pull Request targeting the original repository.
+  8. The maintainers review your code.
+  9. If approved, they merge your changes into the original repository.
+* A Pull Request **does not merge code by itself**; it starts a review process.
+* Unlike `git merge`, which merges branches locally, a Pull Request is a GitHub feature that facilitates discussion, code review, and controlled merging into a shared repository.
+
+

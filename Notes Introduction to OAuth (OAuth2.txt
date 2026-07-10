@@ -1,0 +1,37 @@
+Notes: Introduction to OAuth (OAuth2)
+What is OAuth?
+
+OAuth = Open Authorization
+A protocol that lets you log into a third-party application using credentials from another trusted provider (e.g., Google, GitHub, Facebook), instead of creating a new username/password for every app.
+
+The Problem It Solves
+
+Normally, every application has its own login system requiring a username and password.
+Constantly creating and remembering credentials for every app is slow and inconvenient.
+Many people prefer "Login with Google" / "Login with GitHub" / "Login with Facebook" because:
+
+It's faster.
+If you're already logged into Google in your browser, it auto-picks up your credentials and details.
+No need to type a new username/password.
+
+
+
+Key Roles/Concepts
+
+You = the resource owner (the person who owns the identity/data being accessed).
+Third-party application = the app you're trying to log into (it doesn't manage your credentials itself).
+Google (or GitHub/Facebook) = the authorization/identity provider that actually verifies who you are.
+
+How It Works (Conceptually)
+
+You try to log into a third-party app.
+Instead of entering a username/password directly into that app, you say "check my credentials with Google."
+You don't hand your Google username/password to the third-party app — that would be a security risk.
+Instead, the third-party app requests limited access/details from Google on your behalf.
+Google verifies your identity and shares only the specific permissions you approve — not full account access.
+Example: If you buy an Android phone, it can pull your Google contacts because you granted that specific access — but that doesn't mean every app gets access to everything in your Google account (e.g., not necessarily your Gmail emails, unless that access is specifically granted).
+
+Important Security Point
+
+The third-party app never gets your actual Google username/password.
+Access is scoped — you (or the system) decide what specific data/features are shared (e.g., email access vs. contacts access), depending on the app's use case.

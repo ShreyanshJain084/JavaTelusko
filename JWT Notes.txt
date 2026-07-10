@@ -1,0 +1,40 @@
+----------------------Cryptography Notes-----------------------
+Suppose two persons A and B are communicating with each other on the internet and A sends a message to B but there is a third person C who gets the message and reads it and changes it
+So,there must be some solution through which the attacker(C) should not be able to get the data and even if he got the data then he should not be able to read the data and even if he read the data then he should not be able to change it and even if he changes the data then the person B should be able to know that the data has been corrupted.How we can do this?
+And this can be done with the help of Cryptography.So there is a concept of Encryption and Decryption using which we can save the data from being corrupted 
+So,when A sends the data then he should change the plain text into the cipher text using a key and this is k/a Encryption and when B receives the data then he should be able to convert the cipher text back into the plain text and this is k/a Decryption and this is also done with the help of the key
+So,they both should have the keys 
+And they can share the keys before sending the message but that key might also get stolen by the attacker?
+And what if there are multiple persons to whom A wants to sends the message and for that A has to manage a lot of keys how would he do that?
+So,there comes a concept of Asymmetric cryptography where each person has their own private key and the public key and the public keys of each person are known to each other person 
+In this method,A encrypts the message with the B's public key and sends the message and when B gets the message then he decrypts it with its own private key and in this way the message is secured
+But there is also one problem here what if the C gets the message and hacks that message and sends a new message encrypted with the B's public key and sends the message to B and in this way B does not whether A has sent the message or C has sent the message
+And therefore comes the concept of Digital Signature
+So,what happens is that when A sends the data then he encrypts the data with its own private key and when the message is received by B
+then he can decrypt it using A's public key and if he is able to decrypt that means the message has been sent only by A and not by someone else but when the attacker receives the message then he is also able to decrypt it using the A's public key 
+So,finally,we came to a conclusion that we need double encryption
+So,what happens is that when A sends the message then he encrypts the message with B's public key and then he further encrypts it with its own private key and when the message is received by the B
+then first he decrypts it using A's public key and then he further decrypts it using his own private key and if C gets the message then he decrypts it using A's public key but he would not be able to read the data because it can be decrypted only by B's private key
+----------------------JWT Notes-----------------------
+Why JWT?
+Suppose the user wants to visit the Facebook and the first time it visited ,he registers himself and then he logged in and that worked 
+perfectly fine but after login the server becomes stateless.
+But then suppose this time when he visits a new page then he needs to relogin and this is problem
+So,as the user logs in the backend provides the user with JSESSION id which acts like a card(coffee example) so the user does not need to login everytime he visits a new page within the same session.
+So basically you have a session ID,which you can use every time within the same session.
+But if there are multiple servers then the SessionId will not work
+It is because JSession id is there with one server only
+So,the one solution is that in case there are multiple servers then they can share a database and whenever a request comes from a user then they can search in the shared database for the entry of that user or else the load balancers can be ordered that whenever a request comes from this particular user then send the request to the server 1 and if we do not want to do all these stuff then there is another way:what if when the user does login on any one server then that server gives the user a pass that he can show to any of the server and he does not need to relogin everytime on a new server and this is done by JWT
+What JWT?
+JWT stands for JSON Web Token.It's a open industry standard with RFC 7519,and basically it is a way to transfer data between two different parties, and that to securely.
+Whenever we get the token from the server then it can be either in XML format or in the JSON format and in case of an XML format,there are many tags and the message is long and we have to encrypt the long message as well and that is why we prefer to use JSON format
+Whenever the client receives the token from the server then it is in the encoded format and when we decode it then we find that it has basically three sections 
+So,each token has basically three sections:header,payload,signature
+In payload,we send the data
+So when you say a server's giving some token to the client,with the information,that information stays inside the payload.(subject,name,issuance time,expiry time are some of the contents of the payload)
+Trying to make payload as small as possible,because you'll be sending this in the header,and then there are some servers
+which will not accept a bigger chunk of header.So make sure that you don't put unnecessary stuff here.(SEE THE SCREENSHOT)
+Never put secret data in the Payload because that is not encypted by default
+And now we are going to make a simple API where the client will say Hi to the server and the server will send the response back to the client
+So,a client sends the username and the password to the server and the server will verify the username and the password and then say you are loggedIn and once LoggedIn the server will send the JWT token to the client and next time when the client sends a request to the server then the client should also send this token to the server with the same request and the server will verify the user and if the user is verified then the server gives back the response to the client
+AAGE K NOTES spring-sec-demo MEIN H HelloController.java file MEIN

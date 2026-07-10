@@ -1,0 +1,18 @@
+Spring Security:
+Our app should work properly,it should be stable(validates wrong inputs,etc.),should perform very fast,different types of users should be allowed different types of accesses.
+Now,there are several(top most 10)security issues listed in OWASP(Open Web Application
+Security Project) which lists top most 10 security issues:
+1)Access Control(different users have different types of access to the app)
+2)Cryptographic failures(Data sent from the server to the client or vice-versa is not 
+encrypted and the attacker can get that data)
+3)Injections(SQL Injections for e.g.->username:"Shreyansh ' or 1=1'"
+4)Security Misconfiguration(using the same/default configurations of the external files and that can be easily attacked by the default configurations by the attackers)
+5)Vulnerable and Outdated Components(do not use deprecated libraries,frameworks,etc.)
+6)Insecure Design
+7)Authentication Failuers(Do not store the passwords directly in the database,encrypt them and then Store them also use MFA)
+8)Data Integrity
+9)Security Logging and Monitoring Failures(Keep Maintining the Logs for every action
+People avoids Loggings because it affects the performance of the app and also if we have several of logs,how will you which one is causing the security issues? So maintain the logs properly)
+10)Server Side Request Forgery(Sending malicious data from the server to the client)
+Now,we are going to implement the Spring Security in our new SpringBoot Project:spring-sec-dem(Open this project in IntelliJ)
+AAGE K NOTES WHI MILENGE(in HelloController.java file) 

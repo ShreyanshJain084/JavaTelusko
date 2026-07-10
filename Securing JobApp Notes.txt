@@ -1,0 +1,6 @@
+Spring says you cannot actually access a resource from a different origin(different port no)i.e.if suppose are frontend and the backend
+are running on different port nos then Spring will not allow access to the resources and to allow that we have to mention the external URL in the Spring that from this url,we can access the resources
+Now,we will secure spring-boot-rest project with Spring Security
+(Open spring-boot-rest in IntelliJ and look for the Spring Security
+related files)
+AUR ISKE AAGE K NOTES JWT Notes MEIN H
